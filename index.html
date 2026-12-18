@@ -68,32 +68,53 @@
       </section>
 
       <!-- ========== IMÓVEIS ========== -->
-      <section id="imoveis">
+      <section id="imoveis" class="mx-auto max-w-6xl px-6 py-16 md:py-24">
+        <h2 class="font-serif text-3xl text-marinho md:text-4xl">Imóveis dessa semana</h2>
+
         <!-- cards temporários: serão gerados pelo JS com dados do Sanity -->
-        <h2>Imóveis dessa semana</h2>
-        <article>
-          <img src="img/imovel1.jpg" alt="Imóvel 1" />
-          <h3>Tipo + Bairro</h3>
-          <p>R$ XXX.XXX</p>
-          <p>Detalhes</p>
-          <a href="#">Ver detalhes</a>
-        </article>
+        <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
+            <img src="img/imovel1.jpg" alt="Imóvel 1" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
+            <div class="p-6">
+              <h3 class="font-serif text-xl text-marinho">Tipo + Bairro</h3>
+              <p class="mt-2 text-lg font-semibold text-terracota">R$ XXX.XXX</p>
+              <p class="mt-1 text-sm text-grafite/70">Detalhes</p>
+              <a
+                href="#"
+                class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
+                >Ver detalhes</a
+              >
+            </div>
+          </article>
 
-        <article>
-          <img src="img/imovel2.jpg" alt="Imóvel 2" />
-          <h3>Tipo + Bairro</h3>
-          <p>R$ XXX.XXX</p>
-          <p>Detalhes</p>
-          <a href="#">Ver detalhes</a>
-        </article>
+          <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
+            <img src="img/imovel2.jpg" alt="Imóvel 2" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
+            <div class="p-6">
+              <h3 class="font-serif text-xl text-marinho">Tipo + Bairro</h3>
+              <p class="mt-2 text-lg font-semibold text-terracota">R$ XXX.XXX</p>
+              <p class="mt-1 text-sm text-grafite/70">Detalhes</p>
+              <a
+                href="#"
+                class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
+                >Ver detalhes</a
+              >
+            </div>
+          </article>
 
-        <article>
-          <img src="img/imovel3.jpg" alt="Imóvel 3" />
-          <h3>Tipo + Bairro</h3>
-          <p>R$ XXX.XXX</p>
-          <p>Detalhes</p>
-          <a href="#">Ver detalhes</a>
-        </article>
+          <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
+            <img src="img/imovel3.jpg" alt="Imóvel 3" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
+            <div class="p-6">
+              <h3 class="font-serif text-xl text-marinho">Tipo + Bairro</h3>
+              <p class="mt-2 text-lg font-semibold text-terracota">R$ XXX.XXX</p>
+              <p class="mt-1 text-sm text-grafite/70">Detalhes</p>
+              <a
+                href="#"
+                class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
+                >Ver detalhes</a
+              >
+            </div>
+          </article>
+        </div>
       </section>
 
       <!-- ========== SOBRE ========== -->
