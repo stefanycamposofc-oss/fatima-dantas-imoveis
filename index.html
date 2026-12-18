@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-pt-24 scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,22 +17,27 @@
 
   <body class="bg-creme font-sans">
     <!-- ========== HEADER ========== -->
-    <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-      <a href="#" class="flex flex-col">
-        <span class="font-serif text-2xl text-marinho">Fátima Dantas</span>
-        <span class="text-xs tracking-widest text-grafite/70 uppercase">CRECI 14017</span>
-      </a>
-      <nav class="flex items-center gap-8">
-        <a href="#imoveis" class="hidden text-sm text-grafite hover:text-marinho md:inline">Imóveis</a>
-        <a href="#sobre" class="hidden text-sm text-grafite hover:text-marinho md:inline">Sobre mim</a>
-        <a href="#regiao" class="hidden text-sm text-grafite hover:text-marinho md:inline">Onde atendo</a>
-        <a href="#" class="rounded-full bg-marinho px-5 py-2 text-creme hover:bg-dourado">WhatsApp</a>
-      </nav>
+    <header class="sticky top-0 z-50 bg-marinho shadow-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <a href="#" class="flex flex-col">
+          <span class="font-serif text-2xl text-creme">Fátima Dantas</span>
+          <span class="text-xs tracking-widest text-creme/60 uppercase">CRECI 14017</span>
+        </a>
+        <nav class="flex items-center gap-8">
+          <a href="#imoveis" class="hidden text-sm text-creme/80 hover:text-dourado md:inline">Imóveis</a>
+          <a href="#sobre" class="hidden text-sm text-creme/80 hover:text-dourado md:inline">Sobre mim</a>
+          <a href="#regiao" class="hidden text-sm text-creme/80 hover:text-dourado md:inline">Onde atendo</a>
+          <a href="#" class="rounded-full bg-dourado px-5 py-2 font-semibold text-marinho hover:bg-creme">WhatsApp</a>
+        </nav>
+      </div>
     </header>
 
     <main>
       <!-- ========== INÍCIO ========== -->
-      <section id="inicio" class="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
+      <section
+        id="inicio"
+        class="´ mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 md:grid-cols-2 md:pt-14 md:pb-24"
+      >
         <div>
           <p class="text-xs font-semibold tracking-widest text-terracota uppercase">
             Corretora de imóveis no DF e Entorno
@@ -118,45 +123,70 @@
       </section>
 
       <!-- ========== SOBRE ========== -->
-      <section id="sobre">
-        <h2>Como eu trabalho</h2>
-        <blockquote>Te ajudo a realizar o sonho da casa própria.</blockquote>
-        <div>
-          <h3>Agilidade</h3>
-          <p>Respondo rápido e não deixo você esperando.</p>
-        </div>
-        <div>
-          <h3>Persistência</h3>
-          <p>Procuro até encontrar o imóvel que cabe no seu sonho e no seu bolso.</p>
-        </div>
-        <div>
-          <h3>Compromisso</h3>
-          <p>Acompanho tudo, da primeira visita até a entrega das chaves.</p>
+      <section id="sobre" class="bg-marinho text-creme">
+        <div class="mx-auto max-w-6xl px-6 py-16 md:py-24">
+          <h2 class="text-sm font-semibold tracking-widest text-dourado uppercase">Como eu trabalho</h2>
+          <blockquote class="mt-6 max-w-3xl font-serif text-3xl leading-snug md:text-5xl">
+            Te ajudo a realizar o sonho da casa própria.
+          </blockquote>
+
+          <div class="mt-12 grid gap-8 md:grid-cols-3">
+            <div class="border-t border-dourado/40 pt-6">
+              <h3 class="font-serif text-xl text-dourado">Agilidade</h3>
+              <p class="mt-2 text-creme/80">Respondo rápido e não deixo você esperando.</p>
+            </div>
+            <div class="border-t border-dourado/40 pt-6">
+              <h3 class="font-serif text-xl text-dourado">Persistência</h3>
+              <p class="mt-2 text-creme/80">Procuro até encontrar o imóvel que cabe no seu sonho e no seu bolso.</p>
+            </div>
+            <div class="border-t border-dourado/40 pt-6">
+              <h3 class="font-serif text-xl text-dourado">Compromisso</h3>
+              <p class="mt-2 text-creme/80">Acompanho tudo, da primeira visita até a entrega das chaves.</p>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- ========== REGIÃO ========== -->
-      <section id="regiao">
-        <h2>Onde eu atendo</h2>
-        <p>Atendo todo o DF e Entorno.</p>
-        <ul>
-          <li>[Cidade 1]</li>
-          <li>[Cidade 2]</li>
-          <li>[Cidade 3]</li>
-          <li>[Cidade 4]</li>
+      <section id="regiao" class="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-2 md:items-center md:py-24">
+        <div>
+          <h2 class="font-serif text-3xl text-marinho md:text-4xl">Onde eu atendo</h2>
+          <p class="mt-4 text-lg text-grafite/80">Atendo todo o DF e Entorno.</p>
+        </div>
+
+        <ul class="flex flex-wrap gap-3">
+          <li class="rounded-full border border-marinho/20 bg-white px-5 py-2 text-marinho">[Cidade 1]</li>
+          <li class="rounded-full border border-marinho/20 bg-white px-5 py-2 text-marinho">[Cidade 2]</li>
+          <li class="rounded-full border border-marinho/20 bg-white px-5 py-2 text-marinho">[Cidade 3]</li>
+          <li class="rounded-full border border-marinho/20 bg-white px-5 py-2 text-marinho">[Cidade 4]</li>
         </ul>
       </section>
     </main>
 
     <!-- ========== FOOTER ========== -->
-    <footer>
-      <h2>Me conta o que você procura</h2>
-      <p>Compra, venda ou aluguel: me chama no WhatsApp que eu te ajudo.</p>
-      <a href="#">Falar no WhatsApp</a>
-      <p>Fátima Dantas · Corretora de imóveis · CRECI 14017</p>
+    <footer class="bg-marinho text-creme">
+      <div class="mx-auto max-w-6xl px-6 py-16 md:py-24">
+        <h2 class="font-serif text-3xl md:text-5xl">Me conta o que você procura</h2>
+        <p class="mt-4 max-w-xl text-lg text-creme/80">
+          Compra, venda ou aluguel: me chama no WhatsApp que eu te ajudo.
+        </p>
+        <a
+          href="#"
+          class="mt-8 inline-block rounded-full bg-dourado px-8 py-4 font-semibold text-marinho hover:bg-creme"
+        >
+          Falar no WhatsApp
+        </a>
 
-      <a href="#">Instagram</a>
-      <a href="tel:+5561000000000">(61) 00000-0000</a>
+        <div
+          class="mt-16 flex flex-col gap-4 border-t border-creme/20 pt-8 text-sm text-creme/70 md:flex-row md:items-center md:justify-between"
+        >
+          <p>Fátima Dantas · Corretora de imóveis · CRECI 14017</p>
+          <div class="flex gap-6">
+            <a href="#" class="hover:text-dourado">Instagram</a>
+            <a href="tel:+5561000000000" class="hover:text-dourado">(61) 00000-0000</a>
+          </div>
+        </div>
+      </div>
     </footer>
   </body>
 </html>
