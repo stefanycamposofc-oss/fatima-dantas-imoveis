@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+    --color-marinho: #14233C;
+    --color-dourado: #C8A96A;
+    --color-creme: #F6F1EA;
+    --color-terracota: #B86B4B;
+    --color-grafite: #2A2A2A;
+
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-sans: "Montserrat", Arial, sans-serif;
+}
