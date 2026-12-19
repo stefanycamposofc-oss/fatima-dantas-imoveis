@@ -261,9 +261,6 @@
   .aspect-4\/5 {
     aspect-ratio: 4/5;
   }
-  .aspect-\[4\/5\] {
-    aspect-ratio: 4/5;
-  }
   .w-full {
     width: 100%;
   }
@@ -398,9 +395,6 @@
   .py-4 {
     padding-block: calc(var(--spacing) * 4);
   }
-  .py-5 {
-    padding-block: calc(var(--spacing) * 5);
-  }
   .py-16 {
     padding-block: calc(var(--spacing) * 16);
   }
@@ -433,10 +427,6 @@
   .text-4xl {
     font-size: var(--text-4xl);
     line-height: var(--tw-leading, var(--text-4xl--line-height));
-  }
-  .text-5xl {
-    font-size: var(--text-5xl);
-    line-height: var(--tw-leading, var(--text-5xl--line-height));
   }
   .text-lg {
     font-size: var(--text-lg);
@@ -494,9 +484,6 @@
   .text-dourado {
     color: var(--color-dourado);
   }
-  .text-grafite {
-    color: var(--color-grafite);
-  }
   .text-grafite\/70 {
     color: color-mix(in srgb, #2A2A2A 70%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -552,9 +539,6 @@
     .hover\:text-dourado:hover {
       color: var(--color-dourado);
     }
-    .hover\:text-marinho:hover {
-      color: var(--color-marinho);
-    }
   }
   @media (width >= 40rem) {
     .sm\:grid-cols-2 {
@@ -596,10 +580,6 @@
     .md\:text-5xl {
       font-size: var(--text-5xl);
       line-height: var(--tw-leading, var(--text-5xl--line-height));
-    }
-    .md\:text-6xl {
-      font-size: var(--text-6xl);
-      line-height: var(--tw-leading, var(--text-6xl--line-height));
     }
   }
   @media (width >= 64rem) {
