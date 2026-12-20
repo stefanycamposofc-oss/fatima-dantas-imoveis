@@ -38,7 +38,78 @@
       </div>
     </header>
 
-    <main></main>
+    <main>
+      <!-- ========== TÍTULO ========== -->
+      <section class="mx-auto max-w-6xl px-6 pt-10 md:pt-14">
+        <h1 class="font-serif text-4xl text-marinho md:text-5xl">Imóveis</h1>
+        <p class="mt-4 max-w-xl text-lg text-grafite/80">
+          Casas, apartamentos e lotes no DF e Entorno, para comprar ou alugar.
+        </p>
+      </section>
+
+      <!-- ========== FILTROS ========== -->
+      <section class="mx-auto max-w-6xl px-6 pt-8">
+        <form id="filtros" class="grid gap-4 rounded-3xl bg-white p-6 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+          <label class="flex flex-col gap-2 text-sm font-semibold text-marinho">
+            Quero
+            <select
+              name="finalidade"
+              class="rounded-xl border border-marinho/20 bg-creme px-4 py-3 text-base font-normal text-grafite"
+            >
+              <option value="">Comprar ou alugar</option>
+              <option value="venda">Comprar</option>
+              <option value="aluguel">Alugar</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-semibold text-marinho">
+            Tipo
+            <select
+              name="tipo"
+              class="rounded-xl border border-marinho/20 bg-creme px-4 py-3 text-base font-normal text-grafite"
+            >
+              <option value="">Todos</option>
+              <option value="casa">Casa</option>
+              <option value="apartamento">Apartamento</option>
+              <option value="lote">Lote</option>
+              <option value="comercial">Comercial</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-semibold text-marinho">
+            Cidade
+            <select
+              name="cidade"
+              class="rounded-xl border border-marinho/20 bg-creme px-4 py-3 text-base font-normal text-grafite"
+            >
+              <option value="">Todas</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-semibold text-marinho">
+            Preço até
+            <select
+              name="preco"
+              class="rounded-xl border border-marinho/20 bg-creme px-4 py-3 text-base font-normal text-grafite"
+            >
+              <option value="">Qualquer valor</option>
+              <option value="200000">R$ 200 mil</option>
+              <option value="300000">R$ 300 mil</option>
+              <option value="500000">R$ 500 mil</option>
+              <option value="800000">R$ 800 mil</option>
+              <option value="1000000">R$ 1 milhão</option>
+            </select>
+          </label>
+        </form>
+      </section>
+
+      <!-- ========== LISTA ========== -->
+      <section class="mx-auto max-w-6xl px-6 pt-10 pb-16 md:pb-24">
+        <p id="contador" class="text-sm text-grafite/70"></p>
+        <div id="lista-imoveis" class="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4"></div>
+        <p id="vazio" class="hidden py-16 text-center text-grafite/70">Nenhum imóvel encontrado com esses filtros.</p>
+      </section>
+    </main>
 
     <!-- ========== FOOTER ========== -->
     <footer class="bg-marinho text-creme">
@@ -73,5 +144,7 @@
         </div>
       </div>
     </footer>
+
+    <script src="js/imoveis.js"></script>
   </body>
 </html>
