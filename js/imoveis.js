@@ -124,3 +124,70 @@ function mostrarImoveis(listaDeImoveis) {
 }
 
 mostrarImoveis(imoveis);
+
+// Preenche o filtro de cidades com as cidades dos imóveis (sem repetir)
+const filtros = document.querySelector("#filtros");
+
+function preencherCidades() {
+  const cidades = [...new Set(imoveis.map((imovel) => imovel.cidade))].sort();
+
+  cidades.forEach((cidade) => {
+    const opcao = document.createElement("option");
+    opcao.value = cidade;
+    opcao.textContent = cidade;
+    filtros.cidade.append(opcao);
+  });
+}
+
+preencherCidades();
+
+// Faixas de preço para cada finalidade
+const faixasPreco = {
+  venda: [200000, 300000, 500000, 800000, 1000000],
+  aluguel: [1000, 1500, 2000, 3000, 5000],
+};
+
+// Troca as opções do filtro de preço conforme "Comprar" ou "Alugar"
+function atualizarPrecos() {
+  const finalidade = filtros.finalidade.value;
+  const faixas = faixasPreco[finalidade];
+
+  if (!faixas) {
+    filtros.preco.innerHTML = `<option value="">Escolha comprar ou alugar</option>`;
+    filtros.preco.disabled = true;
+    return;
+  }
+
+  filtros.preco.disabled = false;
+  filtros.preco.innerHTML = `<option value="">Qualquer valor</option>`;
+
+  faixas.forEach((valor) => {
+    const texto = formatarPreco({ preco: valor, finalidade: finalidade });
+    filtros.preco.innerHTML += `<option value="${valor}">Até ${texto}</option>`;
+  });
+}
+
+atualizarPrecos();
+// Filtra os imóveis de acordo com o que foi escolhido nos filtros
+function aplicarFiltros() {
+  const finalidade = filtros.finalidade.value;
+  const tipo = filtros.tipo.value;
+  const cidade = filtros.cidade.value;
+  const precoMax = Number(filtros.preco.value);
+
+  const resultado = imoveis.filter((imovel) => {
+    if (finalidade && imovel.finalidade !== finalidade) return false;
+    if (tipo && imovel.tipo !== tipo) return false;
+    if (cidade && imovel.cidade !== cidade) return false;
+    if (precoMax && imovel.preco > precoMax) return false;
+    return true;
+  });
+
+  mostrarImoveis(resultado);
+}
+
+// Sempre que qualquer filtro mudar, filtra de novo
+filtros.addEventListener("change", (evento) => {
+  if (evento.target.name === "finalidade") atualizarPrecos();
+  aplicarFiltros();
+});
