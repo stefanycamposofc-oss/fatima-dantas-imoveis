@@ -12,6 +12,11 @@ const imoveis = [
     quartos: 3,
     area: 120,
     foto: "img/imovel1.jpg",
+    fotos: ["img/imovel1.jpg", "img/imovel2.jpg", "img/imovel3.jpg"],
+    banheiros: 2,
+    vagas: 2,
+    descricao:
+      "Casa térrea em rua tranquila, com sala ampla, cozinha integrada, suíte e quintal com área gourmet. Próxima a escolas, mercados e ponto de ônibus.",
   },
   {
     id: 2,
