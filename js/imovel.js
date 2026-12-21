@@ -32,6 +32,10 @@ function mostrarImovel(imovel) {
         `<li class="rounded-full border border-marinho/20 bg-white px-4 py-2 text-sm text-marinho">${item}</li>`,
     )
     .join("");
+
+  // Botão do WhatsApp com mensagem citando o imóvel
+  const mensagem = `Olá, Fátima! Tenho interesse neste imóvel: ${titulo}, ${imovel.cidade} - ${formatarPreco(imovel)}. ${window.location.href}`;
+  document.querySelector("#whatsapp").href = `https://wa.me/5561984740284?text=${encodeURIComponent(mensagem)}`;
 }
 
 // Mostra a foto principal e as miniaturas (clicar numa miniatura troca a foto principal)
