@@ -208,16 +208,30 @@ async function recarregarDaNuvem() {
   const resultado = await chamarServidor({ acao: "carregar" });
   if (!resultado.ok) return;
   revAtual = resultado.rev || null;
-  contatos = pendentes.reduce((lista, operacao) => operacao(lista), resultado.contatos || []);
+  const novaLista = pendentes.reduce((lista, operacao) => operacao(lista), resultado.contatos || []);
+
+  // Só redesenha a tela se algo mudou (assim não atrapalha quem está mexendo)
+  if (JSON.stringify(novaLista) === JSON.stringify(contatos)) return;
+  contatos = novaLista;
   mostrarContatos();
 }
 
-// Quando ela volta para a aba do painel, atualiza a lista (pega mudanças feitas em outro aparelho)
+// Atualiza a lista sozinho para mostrar o que foi feito em outro aparelho
+function buscarAtualizacoes() {
+  if (!senhaAtual || pendentes.length > 0) return;
+  filaSalvamento = filaSalvamento.then(recarregarDaNuvem);
+}
+
+// Quando ela volta para a aba ou para a janela do painel
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && senhaAtual) {
-    filaSalvamento = filaSalvamento.then(recarregarDaNuvem);
-  }
+  if (document.visibilityState === "visible") buscarAtualizacoes();
 });
+window.addEventListener("focus", buscarAtualizacoes);
+
+// E a cada 30 segundos, enquanto o painel estiver na tela
+setInterval(() => {
+  if (document.visibilityState === "visible") buscarAtualizacoes();
+}, 30000);
 
 // Deixa um texto "inofensivo" para colocar na tela: < > & " ' viram texto, nunca código
 function escaparHTML(texto) {
