@@ -119,22 +119,8 @@ function lerLinha(linha) {
 }
 
 // ===== CONTATOS =====
-// Carrega os contatos salvos no navegador (ou começa com a lista vazia)
 let contatos = [];
-try {
-  contatos = JSON.parse(localStorage.getItem("fd-clientes")) || [];
-} catch {
-  contatos = [];
-}
-
-// Guarda os contatos no navegador
-function salvarContatos() {
-  try {
-    localStorage.setItem("fd-clientes", JSON.stringify(contatos));
-  } catch {
-    aviso.textContent = "Não foi possível salvar neste navegador.";
-  }
-}
+let senhaAtual = "";
 
 // Etapas de cada contato, na ordem
 const STATUS = [
@@ -154,6 +140,35 @@ const aviso = document.querySelector("#aviso");
 const resumo = document.querySelector("#resumo");
 const filtrosStatus = document.querySelector("#filtros-status");
 const listaClientes = document.querySelector("#lista-clientes");
+
+// ===== CONVERSA COM O SERVIDOR (api/clientes.js) =====
+async function chamarServidor(dados) {
+  try {
+    const resposta = await fetch("/api/clientes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...dados, senha: senhaAtual }),
+    });
+    const conteudo = await resposta.json().catch(() => ({}));
+    return { ok: resposta.ok, status: resposta.status, ...conteudo };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+// Salva a lista inteira na nuvem
+async function salvarContatos() {
+  const resultado = await chamarServidor({ acao: "salvar", contatos });
+  if (!resultado.ok) {
+    aviso.textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
+  }
+}
+
+// Salva e atualiza a tela (usado sempre que algo muda)
+function atualizar() {
+  salvarContatos();
+  mostrarContatos();
+}
 
 // Mostra o telefone bonito: 61990000001 vira (61) 99000-0001
 function formatarTelefone(numero) {
@@ -216,8 +231,6 @@ function mostrarFiltros() {
 
 // Mostra os contatos na tela (só os do filtro escolhido)
 function mostrarContatos() {
-  salvarContatos();
-
   const visiveis = filtroAtual === "todos" ? contatos : contatos.filter((contato) => contato.status === filtroAtual);
   listaClientes.innerHTML = visiveis.map(criarCartao).join("");
 
@@ -245,7 +258,7 @@ botaoAdicionar.addEventListener("click", () => {
   aviso.textContent = `${novos.length} contatos adicionados${paraConferir ? `, ${paraConferir} pra conferir` : ""}.`;
   campoLista.value = "";
   filtroAtual = "todos";
-  mostrarContatos();
+  atualizar();
 });
 
 // Cliques dentro dos cartões: WhatsApp, corrigir número e apagar
@@ -256,7 +269,7 @@ listaClientes.addEventListener("click", (evento) => {
     const contato = contatos.find((item) => item.id === Number(linkWhatsApp.dataset.id));
     if (contato && contato.status === "novo") {
       contato.status = "chamei";
-      mostrarContatos();
+      atualizar();
     }
     return;
   }
@@ -280,7 +293,7 @@ listaClientes.addEventListener("click", (evento) => {
   }
 
   aviso.textContent = "";
-  mostrarContatos();
+  atualizar();
 });
 
 // Mudar o status no menu do cartão
@@ -292,10 +305,10 @@ listaClientes.addEventListener("change", (evento) => {
   if (!contato) return;
 
   contato.status = menu.value;
-  mostrarContatos();
+  atualizar();
 });
 
-// Clicar num filtro mostra só os contatos daquela etapa
+// Clicar num filtro mostra só os contatos daquela etapa (não precisa salvar)
 filtrosStatus.addEventListener("click", (evento) => {
   const botao = evento.target.closest("button[data-filtro]");
   if (!botao) return;
@@ -305,39 +318,130 @@ filtrosStatus.addEventListener("click", (evento) => {
 });
 
 // ===== SENHA =====
-// "Impressão digital" (hash SHA-256) da senha. A senha em si não fica no código.
-const SENHA_HASH = "f478ac2577c3aa983b696dec8c7218ef4db65d04ce927cfd8a14d667d1875b51";
-
 const telaSenha = document.querySelector("#tela-senha");
 const campoSenha = document.querySelector("#campo-senha");
+const botaoEntrar = document.querySelector("#botao-entrar");
+const botaoVerSenha = document.querySelector("#ver-senha");
 const erroSenha = document.querySelector("#erro-senha");
 const painel = document.querySelector("#painel");
 
-// Calcula o hash de um texto
-async function calcularHash(texto) {
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const MAX_TENTATIVAS = 3;
+const MINUTOS_BLOQUEIO = 5;
+
+// Ícones do olhinho (aberto = mostrar, riscado = esconder)
+const ICONE_OLHO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const ICONE_OLHO_RISCADO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M2 12s3.5-7 10-7c2 0 3.8.7 5.2 1.7M22 12s-3.5 7-10 7c-2 0-3.8-.7-5.2-1.7"/><path d="M3 3l18 18"/></svg>`;
+
+// Olhinho: mostra e esconde a senha
+botaoVerSenha.innerHTML = ICONE_OLHO;
+botaoVerSenha.addEventListener("click", () => {
+  const escondida = campoSenha.type === "password";
+  campoSenha.type = escondida ? "text" : "password";
+  botaoVerSenha.innerHTML = escondida ? ICONE_OLHO_RISCADO : ICONE_OLHO;
+  botaoVerSenha.setAttribute("aria-label", escondida ? "Esconder senha" : "Mostrar senha");
+});
+
+// Tentativas erradas ficam guardadas no navegador
+function lerTentativas() {
+  try {
+    return JSON.parse(localStorage.getItem("fd-tentativas")) || { erros: 0, bloqueadoAte: 0 };
+  } catch {
+    return { erros: 0, bloqueadoAte: 0 };
+  }
 }
 
-// Esconde a senha, mostra o painel e os contatos salvos
+function guardarTentativas(tentativas) {
+  try {
+    localStorage.setItem("fd-tentativas", JSON.stringify(tentativas));
+  } catch {}
+}
+
+// Mostra uma mensagem embaixo do botão Entrar
+function mostrarErro(mensagem) {
+  erroSenha.textContent = mensagem;
+  erroSenha.classList.remove("hidden");
+}
+
+// Se estiver bloqueado, trava o botão e mostra quanto tempo falta
+function conferirBloqueio() {
+  const { bloqueadoAte } = lerTentativas();
+  const faltam = bloqueadoAte - Date.now();
+
+  if (faltam > 0) {
+    const minutos = Math.ceil(faltam / 60000);
+    botaoEntrar.disabled = true;
+    mostrarErro(`Muitas tentativas. Tente de novo em ${minutos} ${minutos === 1 ? "minuto" : "minutos"}.`);
+    return true;
+  }
+
+  botaoEntrar.disabled = false;
+  if (erroSenha.textContent.startsWith("Muitas")) erroSenha.classList.add("hidden");
+  return false;
+}
+
+// Esconde a senha, mostra o painel e os contatos
 function liberarPainel() {
   telaSenha.classList.add("hidden");
   painel.classList.remove("hidden");
   mostrarContatos();
 }
 
+// Tenta entrar: o servidor confere a senha e já devolve os contatos
+async function entrar(senha) {
+  senhaAtual = senha;
+  const resultado = await chamarServidor({ acao: "carregar" });
+
+  if (resultado.ok) {
+    guardarTentativas({ erros: 0, bloqueadoAte: 0 });
+    sessionStorage.setItem("fd-senha", senha);
+    contatos = resultado.contatos || [];
+    liberarPainel();
+    return true;
+  }
+
+  senhaAtual = "";
+  sessionStorage.removeItem("fd-senha");
+  return resultado.status;
+}
+
 telaSenha.addEventListener("submit", async (evento) => {
   evento.preventDefault();
-  const hashDigitado = await calcularHash(campoSenha.value);
+  if (conferirBloqueio()) return;
 
-  if (hashDigitado === SENHA_HASH) {
-    sessionStorage.setItem("fd-liberado", "sim");
-    liberarPainel();
-  } else {
-    erroSenha.classList.remove("hidden");
-    campoSenha.value = "";
+  botaoEntrar.disabled = true;
+  botaoEntrar.textContent = "Entrando...";
+  const resultado = await entrar(campoSenha.value);
+  botaoEntrar.textContent = "Entrar";
+  botaoEntrar.disabled = false;
+
+  if (resultado === true) return;
+
+  if (resultado !== 401) {
+    mostrarErro("Não foi possível conectar. Confira a internet e tente de novo.");
+    return;
   }
+
+  // Senha errada: conta a tentativa e bloqueia depois de 3 erros
+  const tentativas = lerTentativas();
+  tentativas.erros += 1;
+  campoSenha.value = "";
+
+  if (tentativas.erros >= MAX_TENTATIVAS) {
+    tentativas.erros = 0;
+    tentativas.bloqueadoAte = Date.now() + MINUTOS_BLOQUEIO * 60000;
+    guardarTentativas(tentativas);
+    conferirBloqueio();
+    return;
+  }
+
+  guardarTentativas(tentativas);
+  const restantes = MAX_TENTATIVAS - tentativas.erros;
+  mostrarErro(`Senha incorreta. ${restantes} ${restantes === 1 ? "tentativa restante" : "tentativas restantes"}.`);
 });
 
-// Se ela já entrou nesta aba, não pede a senha de novo
-if (sessionStorage.getItem("fd-liberado") === "sim") liberarPainel();
+// Ao abrir a página: confere o bloqueio e, se ela já entrou nesta aba, entra sozinha
+conferirBloqueio();
+setInterval(conferirBloqueio, 30000);
+
+const senhaGuardada = sessionStorage.getItem("fd-senha");
+if (senhaGuardada) entrar(senhaGuardada);
