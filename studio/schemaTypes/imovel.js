@@ -24,6 +24,22 @@ export default defineType({
   fields: [
     // ===== ABA: INFORMAÇÕES =====
     defineField({
+      name: 'codigo',
+      title: 'Código do imóvel',
+      type: 'number',
+      group: 'informacoes',
+      description:
+        'Preenchido sozinho. Aparece na mensagem do WhatsApp quando um cliente se interessa.',
+      initialValue: async (props, context) => {
+        const client = context.getClient({apiVersion: '2025-01-01'})
+        const maior = await client.fetch(
+          '*[_type == "imovel" && defined(codigo)] | order(codigo desc)[0].codigo',
+        )
+        return (maior || 100) + 1
+      },
+      validation: (regra) => regra.integer().positive(),
+    }),
+    defineField({
       name: 'tipo',
       title: 'Tipo',
       type: 'string',

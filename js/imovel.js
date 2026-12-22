@@ -18,9 +18,9 @@ function mostrarImovel(imovel) {
   document.querySelector("#descricao").textContent = imovel.descricao || "";
 
   const detalhes = [];
-  if (imovel.quartos) detalhes.push(`${imovel.quartos} quartos`);
-  if (imovel.banheiros) detalhes.push(`${imovel.banheiros} banheiros`);
-  if (imovel.vagas) detalhes.push(`${imovel.vagas} vagas`);
+  if (imovel.quartos) detalhes.push(plural(imovel.quartos, "quarto", "quartos"));
+  if (imovel.banheiros) detalhes.push(plural(imovel.banheiros, "banheiro", "banheiros"));
+  if (imovel.vagas) detalhes.push(plural(imovel.vagas, "vaga", "vagas"));
   detalhes.push(`${imovel.area} m²`);
 
   document.querySelector("#detalhes").innerHTML = detalhes
@@ -31,7 +31,8 @@ function mostrarImovel(imovel) {
     .join("");
 
   // Botão do WhatsApp com mensagem citando o imóvel
-  const mensagem = `Olá, Fátima! Tenho interesse neste imóvel: ${titulo}, ${imovel.cidade} - ${formatarPreco(imovel)}. ${window.location.href}`;
+  const textoCodigo = imovel.codigo ? ` Cód. ${imovel.codigo}` : "";
+  const mensagem = `Olá, Fátima! Tenho interesse no imóvel${textoCodigo}: ${titulo}, ${imovel.cidade} - ${formatarPreco(imovel)}.`;
   document.querySelector("#whatsapp").href = `https://wa.me/5561984740284?text=${encodeURIComponent(mensagem)}`;
 }
 

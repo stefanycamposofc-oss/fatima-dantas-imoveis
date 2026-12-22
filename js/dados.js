@@ -10,7 +10,7 @@ async function carregarImoveis() {
   const consulta = `*[_type == "imovel"] | order(_createdAt desc) {
     "id": _id,
     tipo, finalidade, cidade, bairro, preco,
-    quartos, banheiros, vagas, area, descricao, destaque,
+    quartos, banheiros, vagas, area, descricao, destaque, codigo,
     "fotos": fotos[].asset->url,
     "foto": fotos[0].asset->url
   }`;
@@ -43,7 +43,7 @@ function formatarPreco(imovel) {
 // Monta o HTML de um card a partir de um imóvel
 function criarCard(imovel) {
   const detalhes = [];
-  if (imovel.quartos > 0) detalhes.push(`${imovel.quartos} quartos`);
+  if (imovel.quartos > 0) detalhes.push(plural(imovel.quartos, "quarto", "quartos"));
   detalhes.push(`${imovel.area} m²`);
 
   return `
@@ -59,4 +59,9 @@ function criarCard(imovel) {
       </div>
     </article>
   `;
+}
+
+// Escreve no singular ou plural: 1 quarto, 2 quartos
+function plural(quantidade, singular, plural) {
+  return `${quantidade} ${quantidade === 1 ? singular : plural}`;
 }
