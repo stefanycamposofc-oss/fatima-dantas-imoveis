@@ -86,7 +86,11 @@ filtros.addEventListener("change", (evento) => {
 
 // Busca os imóveis no Sanity e só depois mostra na tela
 async function iniciar() {
-  await carregarImoveis();
+  const carregou = await carregarImoveis();
+  if (!carregou) {
+    contador.textContent = MENSAGEM_ERRO_IMOVEIS;
+    return;
+  }
   mostrarImoveis(imoveis);
   preencherCidades();
 }

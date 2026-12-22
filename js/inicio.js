@@ -1,6 +1,10 @@
 // Mostra na página inicial os imóveis marcados como destaque no Sanity
 async function iniciar() {
-  await carregarImoveis();
+  const carregou = await carregarImoveis();
+  if (!carregou) {
+    document.querySelector("#destaques").innerHTML = `<p class="text-grafite/70">${MENSAGEM_ERRO_IMOVEIS}</p>`;
+    return;
+  }
 
   const destaques = imoveis.filter((imovel) => imovel.destaque);
   const lista = destaques.length > 0 ? destaques : imoveis;

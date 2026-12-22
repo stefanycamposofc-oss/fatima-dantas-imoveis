@@ -43,7 +43,7 @@ function mostrarFotos(imovel) {
   const fotoPrincipal = document.querySelector("#foto-principal");
   const miniaturas = document.querySelector("#miniaturas");
 
-  fotoPrincipal.src = fotos[0];
+  if (fotos[0]) fotoPrincipal.src = fotos[0];
   fotoPrincipal.alt = titulo;
 
   if (fotos.length < 2) return;
@@ -52,7 +52,7 @@ function mostrarFotos(imovel) {
     .map(
       (foto, i) => `
       <button type="button" data-foto="${foto}" class="overflow-hidden rounded-xl ring-2 ring-transparent hover:ring-dourado">
-        <img src="${foto}" alt="Foto ${i + 1} de ${titulo}" class="aspect-square w-full bg-marinho/10 object-cover" />
+        <img src="${foto}" alt="Foto ${i + 1} de ${escaparHTML(titulo)}" class="aspect-square w-full bg-marinho/10 object-cover" />
       </button>`,
     )
     .join("");
@@ -66,11 +66,12 @@ function mostrarFotos(imovel) {
 
 // Busca os imóveis no Sanity, procura o do link e preenche a página
 async function iniciar() {
-  await carregarImoveis();
+  const carregou = await carregarImoveis();
   const imovel = imoveis.find((item) => item.id === id);
 
   if (!imovel) {
     areaImovel.classList.add("hidden");
+    if (!carregou) naoEncontrado.textContent = MENSAGEM_ERRO_IMOVEIS;
     naoEncontrado.classList.remove("hidden");
   } else {
     mostrarImovel(imovel);
