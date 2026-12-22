@@ -21,15 +21,15 @@ function esperar(milissegundos) {
   return new Promise((resolve) => setTimeout(resolve, milissegundos));
 }
 
-// Busca a lista de contatos no cofre do Sanity
+// Busca a lista de contatos e a "versão" atual dela (_rev) no cofre do Sanity
 async function carregarContatos() {
-  const consulta = encodeURIComponent(`*[_id == "${ID_DOCUMENTO}"][0].contatos`);
+  const consulta = encodeURIComponent(`*[_id == "${ID_DOCUMENTO}"][0]{contatos, _rev}`);
   const resposta = await fetch(`https://${PROJETO}.api.sanity.io/${VERSAO}/data/query/${DATASET}?query=${consulta}`, {
     headers: { Authorization: `Bearer ${process.env.SANITY_TOKEN}` },
   });
   if (!resposta.ok) throw new Error("Erro ao ler do Sanity");
   const dados = await resposta.json();
-  return dados.result || [];
+  return { contatos: dados.result?.contatos || [], rev: dados.result?._rev || null };
 }
 
 // Deixa cada contato só com os campos esperados (e com tamanhos limitados)
@@ -37,7 +37,9 @@ function limparContato(contato) {
   return {
     _key: String(contato.id),
     id: Number(contato.id),
-    nome: String(contato.nome ?? "").slice(0, 120),
+    nome: String(contato.nome ?? "")
+      .replace(/[<>]/g, "")
+      .slice(0, 120),
     telefone: String(contato.telefone ?? "")
       .replace(/\D/g, "")
       .slice(0, 15),
@@ -48,25 +50,36 @@ function limparContato(contato) {
   };
 }
 
-// Salva a lista inteira de contatos no cofre do Sanity
-async function salvarContatos(contatos) {
-  const resposta = await fetch(`https://${PROJETO}.api.sanity.io/${VERSAO}/data/mutate/${DATASET}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.SANITY_TOKEN}`,
+// Salva a lista no cofre, mas só se ninguém mudou a lista desde a versão "rev"
+async function salvarContatos(contatos, rev) {
+  const mutacao = rev
+    ? { patch: { id: ID_DOCUMENTO, ifRevisionID: rev, set: { contatos } } }
+    : { create: { _id: ID_DOCUMENTO, _type: "painelClientes", contatos } };
+
+  const resposta = await fetch(
+    `https://${PROJETO}.api.sanity.io/${VERSAO}/data/mutate/${DATASET}?returnDocuments=true`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.SANITY_TOKEN}`,
+      },
+      body: JSON.stringify({ mutations: [mutacao] }),
     },
-    body: JSON.stringify({
-      mutations: [{ createOrReplace: { _id: ID_DOCUMENTO, _type: "painelClientes", contatos } }],
-    }),
-  });
+  );
+
+  // 409 = a lista foi alterada em outro aparelho (a versão não bate mais)
+  if (resposta.status === 409) return { conflito: true };
   if (!resposta.ok) throw new Error("Erro ao salvar no Sanity");
+
+  const dados = await resposta.json();
+  return { rev: dados.results?.[0]?.document?._rev || null };
 }
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ erro: "Método não permitido" });
 
-  const { acao, senha, contatos } = req.body || {};
+  const { acao, senha, contatos, rev } = req.body || {};
 
   if (!senhaCorreta(senha)) {
     await esperar(1500);
@@ -75,15 +88,18 @@ module.exports = async function handler(req, res) {
 
   try {
     if (acao === "carregar") {
-      return res.status(200).json({ contatos: await carregarContatos() });
+      return res.status(200).json(await carregarContatos());
     }
 
     if (acao === "salvar") {
       if (!Array.isArray(contatos) || contatos.length > 5000) {
         return res.status(400).json({ erro: "Lista de contatos inválida" });
       }
-      await salvarContatos(contatos.map(limparContato));
-      return res.status(200).json({ ok: true });
+      const lista = contatos.filter((contato) => contato && typeof contato === "object").map(limparContato);
+      const resultado = await salvarContatos(lista, typeof rev === "string" ? rev : null);
+
+      if (resultado.conflito) return res.status(409).json({ erro: "A lista mudou em outro aparelho" });
+      return res.status(200).json({ ok: true, rev: resultado.rev });
     }
 
     return res.status(400).json({ erro: "Ação inválida" });

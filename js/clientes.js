@@ -121,6 +121,8 @@ function lerLinha(linha) {
 // ===== CONTATOS =====
 let contatos = [];
 let senhaAtual = "";
+let revAtual = null; // versão da lista que este aparelho tem
+let filaSalvamento = Promise.resolve(); // salvamentos esperam na fila
 
 // Etapas de cada contato, na ordem
 const STATUS = [
@@ -156,13 +158,45 @@ async function chamarServidor(dados) {
   }
 }
 
-// Salva a lista inteira na nuvem
-async function salvarContatos() {
-  const resultado = await chamarServidor({ acao: "salvar", contatos });
-  if (!resultado.ok) {
+// Salva a lista na nuvem, um salvamento de cada vez (em fila),
+// sempre avisando ao servidor qual versão da lista este aparelho tem
+function salvarContatos() {
+  filaSalvamento = filaSalvamento.then(async () => {
+    const resultado = await chamarServidor({ acao: "salvar", contatos, rev: revAtual });
+
+    if (resultado.ok) {
+      revAtual = resultado.rev || null;
+      return;
+    }
+
+    // A lista foi alterada em outro aparelho: busca a versão mais nova
+    if (resultado.status === 409) {
+      await recarregarDaNuvem();
+      aviso.textContent =
+        "A lista foi alterada em outro aparelho e foi atualizada. Se alguma mudança sua sumiu, é só fazer de novo.";
+      return;
+    }
+
     aviso.textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
-  }
+  });
+  return filaSalvamento;
 }
+
+// Busca a lista mais nova na nuvem e mostra na tela
+async function recarregarDaNuvem() {
+  const resultado = await chamarServidor({ acao: "carregar" });
+  if (!resultado.ok) return;
+  contatos = resultado.contatos || [];
+  revAtual = resultado.rev || null;
+  mostrarContatos();
+}
+
+// Quando ela volta para a aba do painel, atualiza a lista (pega mudanças feitas em outro aparelho)
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && senhaAtual) {
+    filaSalvamento = filaSalvamento.then(recarregarDaNuvem);
+  }
+});
 
 // Salva e atualiza a tela (usado sempre que algo muda)
 function atualizar() {
@@ -395,6 +429,7 @@ async function entrar(senha) {
     guardarTentativas({ erros: 0, bloqueadoAte: 0 });
     sessionStorage.setItem("fd-senha", senha);
     contatos = resultado.contatos || [];
+    revAtual = resultado.rev || null;
     liberarPainel();
     return true;
   }
