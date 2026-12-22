@@ -1,4 +1,5 @@
 import {defineType, defineField} from 'sanity'
+import {HomeIcon} from '@sanity/icons/Home'
 
 const nomesTipo = {
   casa: 'Casa',
@@ -11,11 +12,22 @@ export default defineType({
   name: 'imovel',
   title: 'Imóvel',
   type: 'document',
+  icon: HomeIcon,
+
+  // Abas da ficha
+  groups: [
+    {name: 'informacoes', title: 'Informações', default: true},
+    {name: 'detalhes', title: 'Detalhes'},
+    {name: 'fotos', title: 'Fotos'},
+  ],
+
   fields: [
+    // ===== ABA: INFORMAÇÕES =====
     defineField({
       name: 'tipo',
       title: 'Tipo',
       type: 'string',
+      group: 'informacoes',
       options: {
         list: [
           {title: 'Casa', value: 'casa'},
@@ -31,12 +43,14 @@ export default defineType({
       name: 'finalidade',
       title: 'Venda ou aluguel?',
       type: 'string',
+      group: 'informacoes',
       options: {
         list: [
           {title: 'Venda', value: 'venda'},
           {title: 'Aluguel', value: 'aluguel'},
         ],
         layout: 'radio',
+        direction: 'horizontal',
       },
       validation: (regra) => regra.required(),
     }),
@@ -44,6 +58,7 @@ export default defineType({
       name: 'cidade',
       title: 'Cidade',
       type: 'string',
+      group: 'informacoes',
       options: {
         list: ['Valparaíso de Goiás', 'Cidade Ocidental', 'Águas Lindas de Goiás', 'Santa Maria'],
       },
@@ -53,40 +68,58 @@ export default defineType({
       name: 'bairro',
       title: 'Bairro',
       type: 'string',
+      group: 'informacoes',
       validation: (regra) => regra.required(),
     }),
     defineField({
       name: 'preco',
       title: 'Preço',
       type: 'number',
+      group: 'informacoes',
       description: 'Só números, sem ponto. Ex.: 350000. Se for aluguel, coloque o valor por mês.',
       validation: (regra) => regra.required().positive(),
-    }),
-    defineField({name: 'quartos', title: 'Quartos', type: 'number'}),
-    defineField({name: 'banheiros', title: 'Banheiros', type: 'number'}),
-    defineField({name: 'vagas', title: 'Vagas de garagem', type: 'number'}),
-    defineField({
-      name: 'area',
-      title: 'Área (m²)',
-      type: 'number',
-      validation: (regra) => regra.required(),
-    }),
-    defineField({name: 'descricao', title: 'Descrição', type: 'text', rows: 5}),
-    defineField({
-      name: 'fotos',
-      title: 'Fotos',
-      type: 'array',
-      of: [{type: 'image', options: {hotspot: true}}],
-      description: 'A primeira foto é a principal. Arraste para mudar a ordem.',
-      validation: (regra) => regra.min(1).error('Coloque pelo menos uma foto.'),
     }),
     defineField({
       name: 'destaque',
       title: 'Mostrar na página inicial?',
       type: 'boolean',
+      group: 'informacoes',
       initialValue: false,
     }),
+
+    // ===== ABA: DETALHES =====
+    defineField({name: 'quartos', title: 'Quartos', type: 'number', group: 'detalhes'}),
+    defineField({name: 'banheiros', title: 'Banheiros', type: 'number', group: 'detalhes'}),
+    defineField({name: 'vagas', title: 'Vagas de garagem', type: 'number', group: 'detalhes'}),
+    defineField({
+      name: 'area',
+      title: 'Área (m²)',
+      type: 'number',
+      group: 'detalhes',
+      validation: (regra) => regra.required(),
+    }),
+    defineField({
+      name: 'descricao',
+      title: 'Descrição',
+      type: 'text',
+      rows: 5,
+      group: 'detalhes',
+      description: 'Conte como é o imóvel: cômodos, diferenciais, o que tem por perto.',
+    }),
+
+    // ===== ABA: FOTOS =====
+    defineField({
+      name: 'fotos',
+      title: 'Fotos',
+      type: 'array',
+      group: 'fotos',
+      of: [{type: 'image', options: {hotspot: true}}],
+      options: {layout: 'grid'},
+      description: 'A primeira foto é a principal. Arraste para mudar a ordem.',
+      validation: (regra) => regra.min(1).error('Coloque pelo menos uma foto.'),
+    }),
   ],
+
   preview: {
     select: {tipo: 'tipo', bairro: 'bairro', cidade: 'cidade', media: 'fotos.0'},
     prepare({tipo, bairro, cidade, media}) {
