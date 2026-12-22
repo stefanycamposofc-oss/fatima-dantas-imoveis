@@ -39,3 +39,24 @@ function formatarPreco(imovel) {
   });
   return imovel.finalidade === "aluguel" ? `${valor}/mês` : valor;
 }
+
+// Monta o HTML de um card a partir de um imóvel
+function criarCard(imovel) {
+  const detalhes = [];
+  if (imovel.quartos > 0) detalhes.push(`${imovel.quartos} quartos`);
+  detalhes.push(`${imovel.area} m²`);
+
+  return `
+    <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
+      <img src="${imovel.foto}" alt="${nomesTipo[imovel.tipo]} em ${imovel.bairro}" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
+      <div class="p-6">
+        <p class="text-xs font-semibold tracking-widest text-terracota uppercase">${imovel.finalidade === "venda" ? "Venda" : "Aluguel"}</p>
+        <h3 class="mt-2 font-serif text-xl text-marinho">${nomesTipo[imovel.tipo]} em ${imovel.bairro}</h3>
+        <p class="text-sm text-grafite/70">${imovel.cidade}</p>
+        <p class="mt-3 text-lg font-semibold text-terracota">${formatarPreco(imovel)}</p>
+        <p class="mt-1 text-sm text-grafite/70">${detalhes.join(" · ")}</p>
+        <a href="imovel.html?id=${imovel.id}" class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado">Ver detalhes</a>
+      </div>
+    </article>
+  `;
+}

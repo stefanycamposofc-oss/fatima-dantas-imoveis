@@ -84,50 +84,9 @@
       <section id="imoveis" class="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <h2 class="font-serif text-3xl text-marinho md:text-4xl">Imóveis dessa semana</h2>
 
-        <!-- cards temporários: serão gerados pelo JS com dados do Sanity -->
-        <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <img src="img/imovel1.jpg" alt="Imóvel 1" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
-            <div class="p-6">
-              <h3 class="font-serif text-xl text-marinho">Tipo + Bairro</h3>
-              <p class="mt-2 text-lg font-semibold text-terracota">R$ XXX.XXX</p>
-              <p class="mt-1 text-sm text-grafite/70">Detalhes</p>
-              <a
-                href="#"
-                class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
-                >Ver detalhes</a
-              >
-            </div>
-          </article>
+        <!-- Cards gerados pelo JS (js/inicio.js) com os destaques do Sanity -->
+        <div id="destaques" class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-          <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <img src="img/imovel2.jpg" alt="Imóvel 2" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
-            <div class="p-6">
-              <h3 class="font-serif text-xl text-marinho">Tipo + Bairro</h3>
-              <p class="mt-2 text-lg font-semibold text-terracota">R$ XXX.XXX</p>
-              <p class="mt-1 text-sm text-grafite/70">Detalhes</p>
-              <a
-                href="#"
-                class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
-                >Ver detalhes</a
-              >
-            </div>
-          </article>
-
-          <article class="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <img src="img/imovel3.jpg" alt="Imóvel 3" class="aspect-4/3 w-full bg-marinho/10 object-cover" />
-            <div class="p-6">
-              <h3 class="font-serif text-xl text-marinho">Tipo + Bairro</h3>
-              <p class="mt-2 text-lg font-semibold text-terracota">R$ XXX.XXX</p>
-              <p class="mt-1 text-sm text-grafite/70">Detalhes</p>
-              <a
-                href="#"
-                class="mt-4 inline-block text-sm font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
-                >Ver detalhes</a
-              >
-            </div>
-          </article>
-        </div>
         <a
           href="imoveis.html"
           class="mt-10 inline-block font-semibold text-marinho underline underline-offset-4 hover:text-dourado"
@@ -209,5 +168,8 @@
         </div>
       </div>
     </footer>
+
+    <script src="js/dados.js"></script>
+    <script src="js/inicio.js"></script>
   </body>
 </html>
