@@ -28,8 +28,8 @@ function preencherCidades() {
 
 // Faixas de preço para cada finalidade
 const faixasPreco = {
-  venda: [200000, 300000, 500000, 800000, 1000000],
-  aluguel: [1000, 1500, 2000, 3000, 5000],
+  venda: [150000, 200000, 300000, 400000, 500000, 700000, 1000000],
+  aluguel: [800, 1000, 1500, 2000, 3000, 5000],
 };
 
 // Troca as opções do filtro de preço conforme "Comprar" ou "Alugar"
@@ -48,8 +48,13 @@ function atualizarPrecos() {
 
   faixas.forEach((valor) => {
     const texto = formatarPreco({ preco: valor, finalidade: finalidade });
-    filtros.preco.innerHTML += `<option value="${valor}">Até ${texto}</option>`;
+    filtros.preco.innerHTML += `<option value="ate:${valor}">Até ${texto}</option>`;
   });
+
+  // Última opção: acima do maior valor da lista
+  const maior = faixas[faixas.length - 1];
+  const textoMaior = formatarPreco({ preco: maior, finalidade: finalidade });
+  filtros.preco.innerHTML += `<option value="acima:${maior}">Acima de ${textoMaior}</option>`;
 }
 
 atualizarPrecos();
@@ -58,13 +63,15 @@ function aplicarFiltros() {
   const finalidade = filtros.finalidade.value;
   const tipo = filtros.tipo.value;
   const cidade = filtros.cidade.value;
-  const precoMax = Number(filtros.preco.value);
+  const [regraPreco, textoPreco] = filtros.preco.value.split(":");
+  const valorPreco = Number(textoPreco);
 
   const resultado = imoveis.filter((imovel) => {
     if (finalidade && imovel.finalidade !== finalidade) return false;
     if (tipo && imovel.tipo !== tipo) return false;
     if (cidade && imovel.cidade !== cidade) return false;
-    if (precoMax && imovel.preco > precoMax) return false;
+    if (regraPreco === "ate" && imovel.preco > valorPreco) return false;
+    if (regraPreco === "acima" && imovel.preco <= valorPreco) return false;
     return true;
   });
 
