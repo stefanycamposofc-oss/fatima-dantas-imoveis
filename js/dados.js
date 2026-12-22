@@ -1,79 +1,26 @@
-// Lista de imóveis de exemplo.
-// Depois vai ser substituído pelos imóveis no sanity.
+// Configuração do Sanity
+const SANITY_PROJETO = "0db5eilz";
+const SANITY_DATASET = "production";
 
-const imoveis = [
-  {
-    id: 1,
-    tipo: "casa",
-    finalidade: "venda",
-    cidade: "Valparaíso de Goiás",
-    bairro: "Jardim Céu Azul",
-    preco: 350000,
-    quartos: 3,
-    area: 120,
-    foto: "img/imovel1.jpg",
-    fotos: ["img/imovel1.jpg", "img/imovel2.jpg", "img/imovel3.jpg"],
-    banheiros: 2,
-    vagas: 2,
-    descricao:
-      "Casa térrea em rua tranquila, com sala ampla, cozinha integrada, suíte e quintal com área gourmet. Próxima a escolas, mercados e ponto de ônibus.",
-  },
-  {
-    id: 2,
-    tipo: "apartamento",
-    finalidade: "venda",
-    cidade: "Cidade Ocidental",
-    bairro: "Jardim ABC",
-    preco: 480000,
-    quartos: 2,
-    area: 65,
-    foto: "img/imovel2.jpg",
-  },
-  {
-    id: 3,
-    tipo: "lote",
-    finalidade: "venda",
-    cidade: "Águas Llindas de Goiás",
-    bairro: "Jardim Brasília",
-    preco: 220000,
-    quartos: 0,
-    area: 450,
-    foto: "img/imovel3.jpg",
-  },
-  {
-    id: 4,
-    tipo: "apartamento",
-    finalidade: "aluguel",
-    cidade: "Santa Maria",
-    bairro: "Santa Maria Norte",
-    preco: 1800,
-    quartos: 2,
-    area: 58,
-    foto: "img/imovel1.jpg",
-  },
-  {
-    id: 5,
-    tipo: "casa",
-    finalidade: "aluguel",
-    cidade: "Valparaíso de Goiás",
-    bairro: "Parque Esplanada",
-    preco: 1500,
-    quartos: 2,
-    area: 90,
-    foto: "img/imovel2.jpg",
-  },
-  {
-    id: 6,
-    tipo: "comercial",
-    finalidade: "aluguel",
-    cidade: "Santa Maria",
-    bairro: "Santa Maria Sul",
-    preco: 3500,
-    quartos: 0,
-    area: 40,
-    foto: "img/imovel3.jpg",
-  },
-];
+// Lista de imóveis (começa vazia e é preenchida pelo Sanity)
+let imoveis = [];
+
+// Busca os imóveis publicados no Sanity e guarda na lista "imoveis"
+async function carregarImoveis() {
+  const consulta = `*[_type == "imovel"] | order(_createdAt desc) {
+    "id": _id,
+    tipo, finalidade, cidade, bairro, preco,
+    quartos, banheiros, vagas, area, descricao, destaque,
+    "fotos": fotos[].asset->url,
+    "foto": fotos[0].asset->url
+  }`;
+
+  const url = `https://${SANITY_PROJETO}.apicdn.sanity.io/v2025-01-01/data/query/${SANITY_DATASET}?query=${encodeURIComponent(consulta)}`;
+
+  const resposta = await fetch(url);
+  const dados = await resposta.json();
+  imoveis = dados.result;
+}
 
 // Nomes bonitos para mostrar na tela
 const nomesTipo = {

@@ -33,8 +33,6 @@ function mostrarImoveis(listaDeImoveis) {
   vazio.classList.toggle("hidden", total > 0);
 }
 
-mostrarImoveis(imoveis);
-
 // Preenche o filtro de cidades com as cidades dos imóveis (sem repetir)
 const filtros = document.querySelector("#filtros");
 
@@ -48,8 +46,6 @@ function preencherCidades() {
     filtros.cidade.append(opcao);
   });
 }
-
-preencherCidades();
 
 // Faixas de preço para cada finalidade
 const faixasPreco = {
@@ -101,3 +97,12 @@ filtros.addEventListener("change", (evento) => {
   if (evento.target.name === "finalidade") atualizarPrecos();
   aplicarFiltros();
 });
+
+// Busca os imóveis no Sanity e só depois mostra na tela
+async function iniciar() {
+  await carregarImoveis();
+  mostrarImoveis(imoveis);
+  preencherCidades();
+}
+
+iniciar();
