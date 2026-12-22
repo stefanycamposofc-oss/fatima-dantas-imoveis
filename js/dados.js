@@ -15,7 +15,7 @@ async function carregarImoveis() {
     "foto": fotos[0].asset->url
   }`;
 
-  const url = `https://${SANITY_PROJETO}.apicdn.sanity.io/v2025-01-01/data/query/${SANITY_DATASET}?query=${encodeURIComponent(consulta)}`;
+  const url = `https://${SANITY_PROJETO}.api.sanity.io/v2025-01-01/data/query/${SANITY_DATASET}?query=${encodeURIComponent(consulta)}`;
 
   const resposta = await fetch(url);
   const dados = await resposta.json();
