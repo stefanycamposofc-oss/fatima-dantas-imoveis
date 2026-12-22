@@ -180,6 +180,37 @@
       </div>
     </dialog>
 
-    <script src="js/clientes.js?v=5"></script>
+    <!-- ========== MODAL: CORRIGIR NÚMERO ========== -->
+    <dialog
+      id="modal-corrigir"
+      class="m-auto w-full max-w-sm rounded-3xl bg-creme p-0 shadow-xl backdrop:bg-marinho/70"
+    >
+      <form id="form-corrigir" class="p-8">
+        <h2 class="font-serif text-2xl text-marinho">Corrigir número</h2>
+        <p id="texto-corrigir" class="mt-2 text-grafite/80"></p>
+        <label for="campo-corrigir" class="mt-4 block text-sm font-semibold text-marinho">Número com DDD</label>
+        <input
+          id="campo-corrigir"
+          type="tel"
+          inputmode="tel"
+          autocomplete="off"
+          class="mt-2 w-full rounded-xl border border-marinho/20 bg-white px-4 py-3 text-base text-grafite"
+        />
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            id="cancelar-corrigir"
+            type="button"
+            class="rounded-full border border-marinho/30 px-6 py-3 font-semibold text-marinho hover:border-marinho"
+          >
+            Cancelar
+          </button>
+          <button type="submit" class="rounded-full bg-marinho px-6 py-3 font-semibold text-creme hover:bg-dourado">
+            Salvar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="js/clientes.js?v=6"></script>
   </body>
 </html>

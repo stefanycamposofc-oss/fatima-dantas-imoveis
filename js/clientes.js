@@ -363,6 +363,35 @@ function confirmarApagar(nome) {
   });
 }
 
+// Modal para corrigir o número (devolve o número digitado, ou null se ela cancelar)
+const modalCorrigir = document.querySelector("#modal-corrigir");
+const formCorrigir = document.querySelector("#form-corrigir");
+const campoCorrigir = document.querySelector("#campo-corrigir");
+const textoCorrigir = document.querySelector("#texto-corrigir");
+
+function pedirNumero(nome, numeroAtual) {
+  textoCorrigir.textContent = `Digite o número certo de ${nome || "este contato"}, com DDD.`;
+  campoCorrigir.value = numeroAtual;
+  modalCorrigir.showModal();
+  campoCorrigir.select();
+
+  return new Promise((resolve) => {
+    const responder = (valor) => {
+      modalCorrigir.close();
+      resolve(valor);
+    };
+    formCorrigir.onsubmit = (evento) => {
+      evento.preventDefault();
+      responder(campoCorrigir.value);
+    };
+    document.querySelector("#cancelar-corrigir").onclick = () => responder(null);
+    modalCorrigir.onclick = (evento) => {
+      if (evento.target === modalCorrigir) responder(null);
+    };
+    modalCorrigir.oncancel = () => resolve(null);
+  });
+}
+
 // Cliques dentro dos cartões: WhatsApp, corrigir número e apagar
 listaClientes.addEventListener("click", async (evento) => {
   // Ao chamar no WhatsApp, um contato "Novo" passa sozinho para "Chamei"
@@ -388,7 +417,7 @@ listaClientes.addEventListener("click", async (evento) => {
   aviso.textContent = "";
 
   if (botao.dataset.acao === "corrigir") {
-    const novoNumero = prompt(`Número correto de ${contato.nome}:`, formatarTelefone(contato.telefone));
+    const novoNumero = await pedirNumero(contato.nome, formatarTelefone(contato.telefone));
     if (novoNumero === null) return;
     const telefone = limparTelefone(novoNumero);
     const problemas = verificarTelefone(telefone);
