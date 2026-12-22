@@ -136,10 +136,23 @@ function salvarContatos() {
   }
 }
 
+// Etapas de cada contato, na ordem
+const STATUS = [
+  { valor: "novo", nome: "Novo" },
+  { valor: "chamei", nome: "Chamei" },
+  { valor: "respondeu", nome: "Respondeu" },
+  { valor: "visitou", nome: "Visitou" },
+  { valor: "fechou", nome: "Fechou" },
+];
+
+// Qual filtro está escolhido agora ("todos" mostra tudo)
+let filtroAtual = "todos";
+
 const campoLista = document.querySelector("#campo-lista");
 const botaoAdicionar = document.querySelector("#botao-adicionar");
 const aviso = document.querySelector("#aviso");
 const resumo = document.querySelector("#resumo");
+const filtrosStatus = document.querySelector("#filtros-status");
 const listaClientes = document.querySelector("#lista-clientes");
 
 // Mostra o telefone bonito: 61990000001 vira (61) 99000-0001
@@ -156,14 +169,23 @@ function criarCartao(contato) {
   const linkWhatsApp = `https://wa.me/55${contato.telefone}?text=${encodeURIComponent(mensagem)}`;
 
   const listaProblemas = contato.problemas.map((problema) => `<li>${problema}</li>`).join("");
+  const opcoesStatus = STATUS.map(
+    (etapa) =>
+      `<option value="${etapa.valor}" ${contato.status === etapa.valor ? "selected" : ""}>${etapa.nome}</option>`,
+  ).join("");
 
   return `
     <article class="rounded-2xl bg-white p-5 shadow-sm ${suspeito ? "ring-2 ring-red-500" : ""}">
-      <h3 class="font-serif text-xl text-marinho">${contato.nome || "Sem nome"}</h3>
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="font-serif text-xl text-marinho">${contato.nome || "Sem nome"}</h3>
+        <select data-id="${contato.id}" aria-label="Status de ${contato.nome}" class="rounded-xl border border-marinho/20 bg-creme px-3 py-2 text-sm text-marinho">
+          ${opcoesStatus}
+        </select>
+      </div>
       <p class="mt-1 text-lg ${suspeito ? "font-semibold text-red-600" : "text-grafite"}">${formatarTelefone(contato.telefone)}</p>
       ${suspeito ? `<ul class="mt-2 list-disc pl-5 text-sm text-red-600">${listaProblemas}</ul>` : ""}
       <div class="mt-4 flex flex-wrap gap-3">
-        <a href="${linkWhatsApp}" target="_blank" rel="noopener" class="rounded-full bg-marinho px-5 py-2 text-sm font-semibold text-creme hover:bg-dourado">
+        <a href="${linkWhatsApp}" data-id="${contato.id}" target="_blank" rel="noopener" class="rounded-full bg-marinho px-5 py-2 text-sm font-semibold text-creme hover:bg-dourado">
           Chamar no WhatsApp
         </a>
         <button type="button" data-acao="corrigir" data-id="${contato.id}" class="rounded-full border border-marinho/30 px-4 py-2 text-sm text-marinho hover:border-marinho">
@@ -177,12 +199,32 @@ function criarCartao(contato) {
   `;
 }
 
-// Mostra todos os contatos na tela
+// Monta os botões de filtro, com a quantidade de contatos em cada etapa
+function mostrarFiltros() {
+  const opcoes = [{ valor: "todos", nome: "Todos" }, ...STATUS];
+
+  filtrosStatus.innerHTML = opcoes
+    .map((opcao) => {
+      const quantidade =
+        opcao.valor === "todos" ? contatos.length : contatos.filter((contato) => contato.status === opcao.valor).length;
+      const ativo = filtroAtual === opcao.valor;
+      const estilo = ativo ? "bg-marinho text-creme" : "border border-marinho/30 text-marinho hover:border-marinho";
+      return `<button type="button" data-filtro="${opcao.valor}" class="rounded-full px-4 py-2 text-sm ${estilo}">${opcao.nome} (${quantidade})</button>`;
+    })
+    .join("");
+}
+
+// Mostra os contatos na tela (só os do filtro escolhido)
 function mostrarContatos() {
   salvarContatos();
-  listaClientes.innerHTML = contatos.map(criarCartao).join("");
+
+  const visiveis = filtroAtual === "todos" ? contatos : contatos.filter((contato) => contato.status === filtroAtual);
+  listaClientes.innerHTML = visiveis.map(criarCartao).join("");
+
   const paraConferir = contatos.filter((contato) => contato.problemas.length > 0).length;
   resumo.textContent = contatos.length === 0 ? "" : `${contatos.length} contatos · ${paraConferir} pra conferir`;
+
+  mostrarFiltros();
 }
 
 // Botão "Adicionar contatos": lê a lista e coloca os novos no topo
@@ -202,11 +244,23 @@ botaoAdicionar.addEventListener("click", () => {
   const paraConferir = novos.filter((contato) => contato.problemas.length > 0).length;
   aviso.textContent = `${novos.length} contatos adicionados${paraConferir ? `, ${paraConferir} pra conferir` : ""}.`;
   campoLista.value = "";
+  filtroAtual = "todos";
   mostrarContatos();
 });
 
-// Botões dentro dos cartões: corrigir número e apagar
+// Cliques dentro dos cartões: WhatsApp, corrigir número e apagar
 listaClientes.addEventListener("click", (evento) => {
+  // Ao chamar no WhatsApp, um contato "Novo" passa sozinho para "Chamei"
+  const linkWhatsApp = evento.target.closest("a[data-id]");
+  if (linkWhatsApp) {
+    const contato = contatos.find((item) => item.id === Number(linkWhatsApp.dataset.id));
+    if (contato && contato.status === "novo") {
+      contato.status = "chamei";
+      mostrarContatos();
+    }
+    return;
+  }
+
   const botao = evento.target.closest("button[data-acao]");
   if (!botao) return;
 
@@ -226,6 +280,27 @@ listaClientes.addEventListener("click", (evento) => {
   }
 
   aviso.textContent = "";
+  mostrarContatos();
+});
+
+// Mudar o status no menu do cartão
+listaClientes.addEventListener("change", (evento) => {
+  const menu = evento.target.closest("select[data-id]");
+  if (!menu) return;
+
+  const contato = contatos.find((item) => item.id === Number(menu.dataset.id));
+  if (!contato) return;
+
+  contato.status = menu.value;
+  mostrarContatos();
+});
+
+// Clicar num filtro mostra só os contatos daquela etapa
+filtrosStatus.addEventListener("click", (evento) => {
+  const botao = evento.target.closest("button[data-filtro]");
+  if (!botao) return;
+
+  filtroAtual = botao.dataset.filtro;
   mostrarContatos();
 });
 
