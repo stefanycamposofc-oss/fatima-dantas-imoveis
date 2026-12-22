@@ -119,7 +119,22 @@ function lerLinha(linha) {
 }
 
 // ===== CONTATOS =====
+// Carrega os contatos salvos no navegador (ou começa com a lista vazia)
 let contatos = [];
+try {
+  contatos = JSON.parse(localStorage.getItem("fd-clientes")) || [];
+} catch {
+  contatos = [];
+}
+
+// Guarda os contatos no navegador
+function salvarContatos() {
+  try {
+    localStorage.setItem("fd-clientes", JSON.stringify(contatos));
+  } catch {
+    aviso.textContent = "Não foi possível salvar neste navegador.";
+  }
+}
 
 const campoLista = document.querySelector("#campo-lista");
 const botaoAdicionar = document.querySelector("#botao-adicionar");
@@ -164,6 +179,7 @@ function criarCartao(contato) {
 
 // Mostra todos os contatos na tela
 function mostrarContatos() {
+  salvarContatos();
   listaClientes.innerHTML = contatos.map(criarCartao).join("");
   const paraConferir = contatos.filter((contato) => contato.problemas.length > 0).length;
   resumo.textContent = contatos.length === 0 ? "" : `${contatos.length} contatos · ${paraConferir} pra conferir`;
@@ -212,3 +228,6 @@ listaClientes.addEventListener("click", (evento) => {
   aviso.textContent = "";
   mostrarContatos();
 });
+
+// Ao abrir a página, mostra os contatos que já estavam salvos
+mostrarContatos();
