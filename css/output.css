@@ -7,6 +7,8 @@
     --font-serif: "Playfair Display", Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
+    --color-red-500: oklch(63.7% 0.237 25.331);
+    --color-red-600: oklch(57.7% 0.245 27.325);
     --color-white: #fff;
     --spacing: 0.25rem;
     --container-lg: 32rem;
@@ -298,6 +300,9 @@
   .scroll-pt-24 {
     scroll-padding-top: calc(var(--spacing) * 24);
   }
+  .list-disc {
+    list-style-type: disc;
+  }
   .grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -387,6 +392,12 @@
       border-color: color-mix(in oklab, var(--color-marinho) 20%, transparent);
     }
   }
+  .border-marinho\/30 {
+    border-color: color-mix(in srgb, #14233C 30%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-marinho) 30%, transparent);
+    }
+  }
   .bg-creme {
     background-color: var(--color-creme);
   }
@@ -407,6 +418,9 @@
   }
   .object-cover {
     object-fit: cover;
+  }
+  .p-5 {
+    padding: calc(var(--spacing) * 5);
   }
   .p-6 {
     padding: calc(var(--spacing) * 6);
@@ -446,6 +460,9 @@
   }
   .pb-16 {
     padding-bottom: calc(var(--spacing) * 16);
+  }
+  .pl-5 {
+    padding-left: calc(var(--spacing) * 5);
   }
   .text-center {
     text-align: center;
@@ -539,6 +556,12 @@
   .text-grafite {
     color: var(--color-grafite);
   }
+  .text-grafite\/60 {
+    color: color-mix(in srgb, #2A2A2A 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-grafite) 60%, transparent);
+    }
+  }
   .text-grafite\/70 {
     color: color-mix(in srgb, #2A2A2A 70%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -553,6 +576,9 @@
   }
   .text-marinho {
     color: var(--color-marinho);
+  }
+  .text-red-600 {
+    color: var(--color-red-600);
   }
   .text-terracota {
     color: var(--color-terracota);
@@ -582,10 +608,16 @@
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .ring-red-500 {
+    --tw-ring-color: var(--color-red-500);
+  }
   .ring-transparent {
     --tw-ring-color: transparent;
   }
   @media (hover: hover) {
+    .hover\:border-marinho:hover {
+      border-color: var(--color-marinho);
+    }
     .hover\:bg-creme:hover {
       background-color: var(--color-creme);
     }
@@ -603,6 +635,9 @@
     }
     .hover\:text-marinho:hover {
       color: var(--color-marinho);
+    }
+    .hover\:text-red-600:hover {
+      color: var(--color-red-600);
     }
     .hover\:ring-dourado:hover {
       --tw-ring-color: var(--color-dourado);

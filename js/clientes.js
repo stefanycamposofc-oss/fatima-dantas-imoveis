@@ -1,0 +1,214 @@
+// ===== LER A LISTA =====
+
+// Todos os DDDs que existem no Brasil
+const DDDS_VALIDOS = [
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "21",
+  "22",
+  "24",
+  "27",
+  "28",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "37",
+  "38",
+  "41",
+  "42",
+  "43",
+  "44",
+  "45",
+  "46",
+  "47",
+  "48",
+  "49",
+  "51",
+  "53",
+  "54",
+  "55",
+  "61",
+  "62",
+  "63",
+  "64",
+  "65",
+  "66",
+  "67",
+  "68",
+  "69",
+  "71",
+  "73",
+  "74",
+  "75",
+  "77",
+  "79",
+  "81",
+  "82",
+  "83",
+  "84",
+  "85",
+  "86",
+  "87",
+  "88",
+  "89",
+  "91",
+  "92",
+  "93",
+  "94",
+  "95",
+  "96",
+  "97",
+  "98",
+  "99",
+];
+
+// Deixa só os números do telefone e tira o 55 do Brasil, se tiver
+function limparTelefone(texto) {
+  let numero = texto.replace(/\D/g, "");
+  if (numero.startsWith("55") && numero.length >= 12) numero = numero.slice(2);
+  return numero;
+}
+
+// Confere o número e devolve uma lista de problemas (vazia se estiver tudo certo)
+function verificarTelefone(numero) {
+  const problemas = [];
+
+  if (numero.length === 0) {
+    problemas.push("Número não encontrado");
+    return problemas;
+  }
+  if (numero.length < 11) problemas.push("Faltam dígitos (celular com DDD tem 11)");
+  if (numero.length > 11) problemas.push("Tem dígitos a mais");
+
+  const ddd = numero.slice(0, 2);
+  if (!DDDS_VALIDOS.includes(ddd)) problemas.push(`DDD ${ddd} não existe`);
+
+  if (numero[2] !== "9") problemas.push("Celular deveria começar com 9 depois do DDD");
+
+  return problemas;
+}
+
+// Lê uma linha da lista e separa nome e telefone
+function lerLinha(linha) {
+  const texto = linha.trim();
+  if (!texto) return null;
+
+  // Procura o pedaço que parece telefone (o último, se tiver mais de um)
+  const encontrados = texto.match(/\+?\(?\d[\d\s().-]{6,}\d/g);
+  const telefoneOriginal = encontrados ? encontrados[encontrados.length - 1] : "";
+
+  // O nome é o que sobra, sem a numeração do começo e sem o traço do fim
+  const nome = texto
+    .replace(telefoneOriginal, "")
+    .replace(/^\s*\d+\s*[.)-]?\s*/, "")
+    .replace(/[\s\-–:|,]+$/, "")
+    .trim();
+
+  const telefone = limparTelefone(telefoneOriginal);
+
+  return { nome, telefone, problemas: verificarTelefone(telefone) };
+}
+
+// ===== CONTATOS =====
+let contatos = [];
+
+const campoLista = document.querySelector("#campo-lista");
+const botaoAdicionar = document.querySelector("#botao-adicionar");
+const aviso = document.querySelector("#aviso");
+const resumo = document.querySelector("#resumo");
+const listaClientes = document.querySelector("#lista-clientes");
+
+// Mostra o telefone bonito: 61990000001 vira (61) 99000-0001
+function formatarTelefone(numero) {
+  if (numero.length !== 11) return numero || "sem número";
+  return `(${numero.slice(0, 2)}) ${numero.slice(2, 7)}-${numero.slice(7)}`;
+}
+
+// Monta o cartão de um contato
+function criarCartao(contato) {
+  const suspeito = contato.problemas.length > 0;
+  const primeiroNome = contato.nome.split(" ")[0];
+  const mensagem = `Olá, ${primeiroNome}! Sou a Fátima Dantas, corretora de imóveis. Recebi seu contato e posso te ajudar a encontrar seu imóvel. Você procura pra comprar ou pra alugar?`;
+  const linkWhatsApp = `https://wa.me/55${contato.telefone}?text=${encodeURIComponent(mensagem)}`;
+
+  const listaProblemas = contato.problemas.map((problema) => `<li>${problema}</li>`).join("");
+
+  return `
+    <article class="rounded-2xl bg-white p-5 shadow-sm ${suspeito ? "ring-2 ring-red-500" : ""}">
+      <h3 class="font-serif text-xl text-marinho">${contato.nome || "Sem nome"}</h3>
+      <p class="mt-1 text-lg ${suspeito ? "font-semibold text-red-600" : "text-grafite"}">${formatarTelefone(contato.telefone)}</p>
+      ${suspeito ? `<ul class="mt-2 list-disc pl-5 text-sm text-red-600">${listaProblemas}</ul>` : ""}
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="${linkWhatsApp}" target="_blank" rel="noopener" class="rounded-full bg-marinho px-5 py-2 text-sm font-semibold text-creme hover:bg-dourado">
+          Chamar no WhatsApp
+        </a>
+        <button type="button" data-acao="corrigir" data-id="${contato.id}" class="rounded-full border border-marinho/30 px-4 py-2 text-sm text-marinho hover:border-marinho">
+          Corrigir número
+        </button>
+        <button type="button" data-acao="apagar" data-id="${contato.id}" class="rounded-full px-4 py-2 text-sm text-grafite/60 hover:text-red-600">
+          Apagar
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+// Mostra todos os contatos na tela
+function mostrarContatos() {
+  listaClientes.innerHTML = contatos.map(criarCartao).join("");
+  const paraConferir = contatos.filter((contato) => contato.problemas.length > 0).length;
+  resumo.textContent = contatos.length === 0 ? "" : `${contatos.length} contatos · ${paraConferir} pra conferir`;
+}
+
+// Botão "Adicionar contatos": lê a lista e coloca os novos no topo
+botaoAdicionar.addEventListener("click", () => {
+  const linhas = campoLista.value.split("\n");
+  const novos = linhas
+    .map(lerLinha)
+    .filter((contato) => contato !== null)
+    .map((contato, i) => ({ ...contato, id: Date.now() + i, status: "novo" }));
+
+  if (novos.length === 0) {
+    aviso.textContent = "Cole a lista na caixa acima antes de adicionar.";
+    return;
+  }
+
+  contatos = [...novos, ...contatos];
+  const paraConferir = novos.filter((contato) => contato.problemas.length > 0).length;
+  aviso.textContent = `${novos.length} contatos adicionados${paraConferir ? `, ${paraConferir} pra conferir` : ""}.`;
+  campoLista.value = "";
+  mostrarContatos();
+});
+
+// Botões dentro dos cartões: corrigir número e apagar
+listaClientes.addEventListener("click", (evento) => {
+  const botao = evento.target.closest("button[data-acao]");
+  if (!botao) return;
+
+  const contato = contatos.find((item) => item.id === Number(botao.dataset.id));
+  if (!contato) return;
+
+  if (botao.dataset.acao === "corrigir") {
+    const novoNumero = prompt(`Número correto de ${contato.nome}:`, formatarTelefone(contato.telefone));
+    if (novoNumero === null) return;
+    contato.telefone = limparTelefone(novoNumero);
+    contato.problemas = verificarTelefone(contato.telefone);
+  }
+
+  if (botao.dataset.acao === "apagar") {
+    if (!confirm(`Apagar ${contato.nome}?`)) return;
+    contatos = contatos.filter((item) => item.id !== contato.id);
+  }
+
+  aviso.textContent = "";
+  mostrarContatos();
+});
