@@ -304,5 +304,40 @@ filtrosStatus.addEventListener("click", (evento) => {
   mostrarContatos();
 });
 
-// Ao abrir a página, mostra os contatos que já estavam salvos
-mostrarContatos();
+// ===== SENHA =====
+// "Impressão digital" (hash SHA-256) da senha. A senha em si não fica no código.
+const SENHA_HASH = "f478ac2577c3aa983b696dec8c7218ef4db65d04ce927cfd8a14d667d1875b51";
+
+const telaSenha = document.querySelector("#tela-senha");
+const campoSenha = document.querySelector("#campo-senha");
+const erroSenha = document.querySelector("#erro-senha");
+const painel = document.querySelector("#painel");
+
+// Calcula o hash de um texto
+async function calcularHash(texto) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Esconde a senha, mostra o painel e os contatos salvos
+function liberarPainel() {
+  telaSenha.classList.add("hidden");
+  painel.classList.remove("hidden");
+  mostrarContatos();
+}
+
+telaSenha.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const hashDigitado = await calcularHash(campoSenha.value);
+
+  if (hashDigitado === SENHA_HASH) {
+    sessionStorage.setItem("fd-liberado", "sim");
+    liberarPainel();
+  } else {
+    erroSenha.classList.remove("hidden");
+    campoSenha.value = "";
+  }
+});
+
+// Se ela já entrou nesta aba, não pede a senha de novo
+if (sessionStorage.getItem("fd-liberado") === "sim") liberarPainel();

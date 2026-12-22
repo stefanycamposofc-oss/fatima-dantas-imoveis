@@ -46,35 +46,53 @@
       <h1 class="font-serif text-4xl text-marinho md:text-5xl">Meus clientes</h1>
       <p class="mt-4 max-w-xl text-lg text-grafite/80">Cole a lista, chame no WhatsApp e acompanhe cada contato.</p>
 
-      <!-- ========== ADICIONAR CONTATOS ========== -->
-      <section class="mt-10 rounded-3xl bg-white p-6 shadow-sm">
-        <label for="campo-lista" class="text-sm font-semibold text-marinho">
-          Cole aqui a lista (um contato por linha)
-        </label>
-        <textarea
-          id="campo-lista"
-          rows="8"
-          placeholder="Maria Souza - (61) 99999-9999&#10;João Lima - (61) 98888-8888"
+      <!-- ========== SENHA ========== -->
+      <form id="tela-senha" class="mt-10 max-w-sm rounded-3xl bg-white p-6 shadow-sm">
+        <label for="campo-senha" class="text-sm font-semibold text-marinho">Senha</label>
+        <input
+          id="campo-senha"
+          type="password"
+          autocomplete="current-password"
           class="mt-2 w-full rounded-xl border border-marinho/20 bg-creme px-4 py-3 text-base text-grafite"
-        ></textarea>
-        <div class="mt-4 flex flex-wrap items-center gap-4">
-          <button
-            id="botao-adicionar"
-            type="button"
-            class="rounded-full bg-marinho px-6 py-3 font-semibold text-creme hover:bg-dourado"
-          >
-            Adicionar contatos
-          </button>
-          <p id="aviso" class="text-sm text-grafite/70"></p>
-        </div>
-      </section>
+        />
+        <button type="submit" class="mt-4 rounded-full bg-marinho px-6 py-3 font-semibold text-creme hover:bg-dourado">
+          Entrar
+        </button>
+        <p id="erro-senha" class="mt-3 hidden text-sm text-red-600">Senha incorreta. Tente de novo.</p>
+      </form>
 
-      <!-- ========== CONTATOS (preenchidos pelo JS) ========== -->
-      <section class="mt-10">
-        <p id="resumo" class="text-sm text-grafite/70"></p>
-        <div id="filtros-status" class="mt-4 flex flex-wrap gap-2"></div>
-        <div id="lista-clientes" class="mt-6 grid gap-4 md:grid-cols-2"></div>
-      </section>
+      <!-- Painel: só aparece depois da senha -->
+      <div id="painel" class="hidden">
+        <!-- ========== ADICIONAR CONTATOS ========== -->
+        <section class="mt-10 rounded-3xl bg-white p-6 shadow-sm">
+          <label for="campo-lista" class="text-sm font-semibold text-marinho">
+            Cole aqui a lista (um contato por linha)
+          </label>
+          <textarea
+            id="campo-lista"
+            rows="8"
+            placeholder="Maria Souza - (61) 99999-9999&#10;João Lima - (61) 98888-8888"
+            class="mt-2 w-full rounded-xl border border-marinho/20 bg-creme px-4 py-3 text-base text-grafite"
+          ></textarea>
+          <div class="mt-4 flex flex-wrap items-center gap-4">
+            <button
+              id="botao-adicionar"
+              type="button"
+              class="rounded-full bg-marinho px-6 py-3 font-semibold text-creme hover:bg-dourado"
+            >
+              Adicionar contatos
+            </button>
+            <p id="aviso" class="text-sm text-grafite/70"></p>
+          </div>
+        </section>
+
+        <!-- ========== CONTATOS (preenchidos pelo JS) ========== -->
+        <section class="mt-10">
+          <p id="resumo" class="text-sm text-grafite/70"></p>
+          <div id="filtros-status" class="mt-4 flex flex-wrap gap-2"></div>
+          <div id="lista-clientes" class="mt-6 grid gap-4 md:grid-cols-2"></div>
+        </section>
+      </div>
     </main>
 
     <!-- ========== FOOTER ========== -->
