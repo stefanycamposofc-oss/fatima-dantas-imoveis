@@ -16,7 +16,7 @@ export default defineType({
 
   // Abas da ficha
   groups: [
-    {name: 'informacoes', title: 'Informações', default: true},
+    {name: 'informacoes', title: 'Informações'},
     {name: 'detalhes', title: 'Detalhes'},
     {name: 'fotos', title: 'Fotos'},
   ],
