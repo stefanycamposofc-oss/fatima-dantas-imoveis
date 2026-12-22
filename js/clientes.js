@@ -341,8 +341,30 @@ botaoAdicionar.addEventListener("click", () => {
   mostrarContatos();
 });
 
+// Modal de confirmação para apagar (devolve true se ela clicar em "Apagar")
+const modalApagar = document.querySelector("#modal-apagar");
+const textoApagar = document.querySelector("#texto-apagar");
+
+function confirmarApagar(nome) {
+  textoApagar.textContent = `${nome || "Este contato"} vai sair da lista. Isso não pode ser desfeito.`;
+  modalApagar.showModal();
+
+  return new Promise((resolve) => {
+    const responder = (resposta) => {
+      modalApagar.close();
+      resolve(resposta);
+    };
+    document.querySelector("#confirmar-apagar").onclick = () => responder(true);
+    document.querySelector("#cancelar-apagar").onclick = () => responder(false);
+    modalApagar.onclick = (evento) => {
+      if (evento.target === modalApagar) responder(false);
+    };
+    modalApagar.oncancel = () => resolve(false);
+  });
+}
+
 // Cliques dentro dos cartões: WhatsApp, corrigir número e apagar
-listaClientes.addEventListener("click", (evento) => {
+listaClientes.addEventListener("click", async (evento) => {
   // Ao chamar no WhatsApp, um contato "Novo" passa sozinho para "Chamei"
   const linkWhatsApp = evento.target.closest("a[data-id]");
   if (linkWhatsApp) {
@@ -374,7 +396,7 @@ listaClientes.addEventListener("click", (evento) => {
   }
 
   if (botao.dataset.acao === "apagar") {
-    if (!confirm(`Apagar ${contato.nome}?`)) return;
+    if (!(await confirmarApagar(contato.nome))) return;
     alterar((lista) => lista.filter((item) => item.id !== id));
   }
 });
