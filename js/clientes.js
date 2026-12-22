@@ -123,6 +123,7 @@ let contatos = [];
 let senhaAtual = "";
 let revAtual = null; // versão da lista que este aparelho tem
 let filaSalvamento = Promise.resolve(); // salvamentos esperam na fila
+let pendentes = []; // mudanças feitas neste aparelho que ainda não foram salvas
 
 // Etapas de cada contato, na ordem
 const STATUS = [
@@ -158,36 +159,56 @@ async function chamarServidor(dados) {
   }
 }
 
-// Salva a lista na nuvem, um salvamento de cada vez (em fila),
-// sempre avisando ao servidor qual versão da lista este aparelho tem
-function salvarContatos() {
-  filaSalvamento = filaSalvamento.then(async () => {
+// ===== SALVAR SEM PERDER NADA =====
+// Toda mudança passa por aqui: aplica na tela e entra na fila para salvar.
+// "operacao" é uma função que recebe a lista e devolve a lista já com a mudança.
+function alterar(operacao) {
+  contatos = operacao(contatos);
+  pendentes.push(operacao);
+  mostrarContatos();
+  filaSalvamento = filaSalvamento.then(salvarPendentes);
+}
+
+// Salva na nuvem. Se outro aparelho mudou a lista antes, pega a lista nova,
+// reaplica as mudanças deste aparelho por cima e tenta salvar de novo.
+async function salvarPendentes() {
+  if (pendentes.length === 0) return;
+
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const quantasEnviadas = pendentes.length;
     const resultado = await chamarServidor({ acao: "salvar", contatos, rev: revAtual });
 
     if (resultado.ok) {
       revAtual = resultado.rev || null;
+      pendentes = pendentes.slice(quantasEnviadas);
       return;
     }
 
-    // A lista foi alterada em outro aparelho: busca a versão mais nova
-    if (resultado.status === 409) {
-      await recarregarDaNuvem();
-      aviso.textContent =
-        "A lista foi alterada em outro aparelho e foi atualizada. Se alguma mudança sua sumiu, é só fazer de novo.";
+    if (resultado.status !== 409) {
+      aviso.textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
       return;
     }
 
-    aviso.textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
-  });
-  return filaSalvamento;
+    // Conflito: junta a lista nova da nuvem com as mudanças deste aparelho
+    const atual = await chamarServidor({ acao: "carregar" });
+    if (!atual.ok) {
+      aviso.textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
+      return;
+    }
+    revAtual = atual.rev || null;
+    contatos = pendentes.reduce((lista, operacao) => operacao(lista), atual.contatos || []);
+    mostrarContatos();
+  }
+
+  aviso.textContent = "Não foi possível salvar. Recarregue a página e tente de novo.";
 }
 
-// Busca a lista mais nova na nuvem e mostra na tela
+// Busca a lista mais nova na nuvem (mantendo as mudanças ainda não salvas)
 async function recarregarDaNuvem() {
   const resultado = await chamarServidor({ acao: "carregar" });
   if (!resultado.ok) return;
-  contatos = resultado.contatos || [];
   revAtual = resultado.rev || null;
+  contatos = pendentes.reduce((lista, operacao) => operacao(lista), resultado.contatos || []);
   mostrarContatos();
 }
 
@@ -198,10 +219,14 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-// Salva e atualiza a tela (usado sempre que algo muda)
-function atualizar() {
-  salvarContatos();
-  mostrarContatos();
+// Deixa um texto "inofensivo" para colocar na tela: < > & " ' viram texto, nunca código
+function escaparHTML(texto) {
+  return String(texto ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 // Mostra o telefone bonito: 61990000001 vira (61) 99000-0001
@@ -226,8 +251,8 @@ function criarCartao(contato) {
   return `
     <article class="rounded-2xl bg-white p-5 shadow-sm ${suspeito ? "ring-2 ring-red-500" : ""}">
       <div class="flex items-start justify-between gap-4">
-        <h3 class="font-serif text-xl text-marinho">${contato.nome || "Sem nome"}</h3>
-        <select data-id="${contato.id}" aria-label="Status de ${contato.nome}" class="rounded-xl border border-marinho/20 bg-creme px-3 py-2 text-sm text-marinho">
+        <h3 class="font-serif text-xl text-marinho">${escaparHTML(contato.nome) || "Sem nome"}</h3>
+        <select data-id="${contato.id}" aria-label="Status de ${escaparHTML(contato.nome)}" class="rounded-xl border border-marinho/20 bg-creme px-3 py-2 text-sm text-marinho">
           ${opcoesStatus}
         </select>
       </div>
@@ -287,12 +312,12 @@ botaoAdicionar.addEventListener("click", () => {
     return;
   }
 
-  contatos = [...novos, ...contatos];
+  alterar((lista) => [...novos.filter((novo) => !lista.some((item) => item.id === novo.id)), ...lista]);
   const paraConferir = novos.filter((contato) => contato.problemas.length > 0).length;
   aviso.textContent = `${novos.length} contatos adicionados${paraConferir ? `, ${paraConferir} pra conferir` : ""}.`;
   campoLista.value = "";
   filtroAtual = "todos";
-  atualizar();
+  mostrarContatos();
 });
 
 // Cliques dentro dos cartões: WhatsApp, corrigir número e apagar
@@ -302,8 +327,10 @@ listaClientes.addEventListener("click", (evento) => {
   if (linkWhatsApp) {
     const contato = contatos.find((item) => item.id === Number(linkWhatsApp.dataset.id));
     if (contato && contato.status === "novo") {
-      contato.status = "chamei";
-      atualizar();
+      const id = contato.id;
+      alterar((lista) =>
+        lista.map((item) => (item.id === id && item.status === "novo" ? { ...item, status: "chamei" } : item)),
+      );
     }
     return;
   }
@@ -314,20 +341,21 @@ listaClientes.addEventListener("click", (evento) => {
   const contato = contatos.find((item) => item.id === Number(botao.dataset.id));
   if (!contato) return;
 
+  const id = contato.id;
+  aviso.textContent = "";
+
   if (botao.dataset.acao === "corrigir") {
     const novoNumero = prompt(`Número correto de ${contato.nome}:`, formatarTelefone(contato.telefone));
     if (novoNumero === null) return;
-    contato.telefone = limparTelefone(novoNumero);
-    contato.problemas = verificarTelefone(contato.telefone);
+    const telefone = limparTelefone(novoNumero);
+    const problemas = verificarTelefone(telefone);
+    alterar((lista) => lista.map((item) => (item.id === id ? { ...item, telefone, problemas } : item)));
   }
 
   if (botao.dataset.acao === "apagar") {
     if (!confirm(`Apagar ${contato.nome}?`)) return;
-    contatos = contatos.filter((item) => item.id !== contato.id);
+    alterar((lista) => lista.filter((item) => item.id !== id));
   }
-
-  aviso.textContent = "";
-  atualizar();
 });
 
 // Mudar o status no menu do cartão
@@ -338,8 +366,9 @@ listaClientes.addEventListener("change", (evento) => {
   const contato = contatos.find((item) => item.id === Number(menu.dataset.id));
   if (!contato) return;
 
-  contato.status = menu.value;
-  atualizar();
+  const id = contato.id;
+  const status = menu.value;
+  alterar((lista) => lista.map((item) => (item.id === id ? { ...item, status } : item)));
 });
 
 // Clicar num filtro mostra só os contatos daquela etapa (não precisa salvar)
