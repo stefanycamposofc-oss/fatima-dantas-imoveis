@@ -151,6 +151,67 @@
           Falar no WhatsApp
         </a>
 
+        <!-- ========== FORMULÁRIO DE CONTATO (Formspree) ========== -->
+        <p class="mt-12 text-creme/80">Ou deixe seus dados que eu te chamo:</p>
+        <form action="https://formspree.io/f/xaejpzlo" method="POST" class="mt-4 grid max-w-2xl gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-2 text-sm font-semibold">
+            Nome
+            <input
+              type="text"
+              name="nome"
+              required
+              autocomplete="name"
+              class="rounded-xl bg-creme px-4 py-3 text-base font-normal text-grafite"
+            />
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-semibold">
+            WhatsApp
+            <input
+              type="tel"
+              name="whatsapp"
+              required
+              autocomplete="tel"
+              placeholder="(61) 99999-9999"
+              class="rounded-xl bg-creme px-4 py-3 text-base font-normal text-grafite"
+            />
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-semibold sm:col-span-2">
+            O que você procura?
+            <select name="interesse" class="rounded-xl bg-creme px-4 py-3 text-base font-normal text-grafite">
+              <option>Comprar um imóvel</option>
+              <option>Alugar um imóvel</option>
+              <option>Vender meu imóvel</option>
+              <option>Outro</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-semibold sm:col-span-2">
+            Mensagem (opcional)
+            <textarea
+              name="mensagem"
+              rows="3"
+              class="rounded-xl bg-creme px-4 py-3 text-base font-normal text-grafite"
+            ></textarea>
+          </label>
+
+          <!-- Campos escondidos: assunto do e-mail e proteção contra robôs -->
+          <input type="hidden" name="_subject" value="Novo contato pelo site" />
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" />
+
+          <label class="flex items-start gap-3 text-sm text-creme/80 sm:col-span-2">
+            <input type="checkbox" name="consentimento" required class="mt-1 size-4" />
+            Autorizo o uso dos meus dados para que a Fátima entre em contato comigo sobre imóveis.
+          </label>
+
+          <button
+            type="submit"
+            class="rounded-full border border-creme px-8 py-4 font-semibold hover:bg-creme hover:text-marinho sm:col-span-2 sm:justify-self-start"
+          >
+            Enviar
+          </button>
+        </form>
         <div
           class="mt-16 flex flex-col gap-4 border-t border-creme/20 pt-8 text-sm text-creme/70 md:flex-row md:items-center md:justify-between"
         >
