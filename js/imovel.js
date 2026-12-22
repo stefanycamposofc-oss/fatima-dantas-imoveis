@@ -1,9 +1,6 @@
 // Lê o "id" do endereço da página (ex.: imovel.html?id=1)
 const parametros = new URLSearchParams(window.location.search);
-const id = Number(parametros.get("id"));
-
-// Procura na lista o imóvel com esse id
-const imovel = imoveis.find((item) => item.id === id);
+const id = parametros.get("id");
 
 // Pega os elementos da página
 const areaImovel = document.querySelector("#imovel");
@@ -66,11 +63,18 @@ function mostrarFotos(imovel) {
   });
 }
 
-// Se o imóvel não existe, mostra a mensagem; se existe, preenche a página
-if (!imovel) {
-  areaImovel.classList.add("hidden");
-  naoEncontrado.classList.remove("hidden");
-} else {
-  mostrarImovel(imovel);
-  mostrarFotos(imovel);
+// Busca os imóveis no Sanity, procura o do link e preenche a página
+async function iniciar() {
+  await carregarImoveis();
+  const imovel = imoveis.find((item) => item.id === id);
+
+  if (!imovel) {
+    areaImovel.classList.add("hidden");
+    naoEncontrado.classList.remove("hidden");
+  } else {
+    mostrarImovel(imovel);
+    mostrarFotos(imovel);
+  }
 }
+
+iniciar();
