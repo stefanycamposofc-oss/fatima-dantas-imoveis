@@ -106,16 +106,23 @@ function lerLinha(linha) {
   const encontrados = texto.match(/\+?\(?\d[\d\s().-]{6,}\d/g);
   const telefoneOriginal = encontrados ? encontrados[encontrados.length - 1] : "";
 
-  // O nome é o que sobra, sem a numeração do começo e sem o traço do fim
-  const nome = texto
-    .replace(telefoneOriginal, "")
+  // O nome é o que sobra, sem os números, sem a numeração do começo e sem o traço do fim
+  const nome = (encontrados || [])
+    .reduce((resto, numero) => resto.replace(numero, " "), texto)
     .replace(/^\s*\d+\s*[.)-]?\s*/, "")
-    .replace(/[\s\-–:|,]+$/, "")
+    .replace(/[\s\-–:|,/]+$/, "")
+    .replace(/\s+/g, " ")
     .trim();
 
   const telefone = limparTelefone(telefoneOriginal);
+  const problemas = verificarTelefone(telefone);
 
-  return { nome, telefone, problemas: verificarTelefone(telefone) };
+  // Se a linha tem mais de um número, avisa para ela conferir qual é o certo
+  if (encontrados && encontrados.length > 1) {
+    problemas.push(`Mais de um número na linha (usei o último). Confira na folha.`);
+  }
+
+  return { nome, telefone, problemas };
 }
 
 // ===== CONTATOS =====
