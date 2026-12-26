@@ -9,6 +9,19 @@ async function iniciar() {
   const destaques = imoveis.filter((imovel) => imovel.destaque);
   const lista = destaques.length > 0 ? destaques : imoveis;
 
+  // Sem nenhum imóvel cadastrado: mostra um aviso no lugar dos cards
+  if (lista.length === 0) {
+    document.querySelector("#destaques").innerHTML = `
+      <div class="col-span-full rounded-2xl border border-marinho/10 bg-white px-6 py-12 text-center">
+        <p class="font-serif text-2xl text-marinho">Novos imóveis chegando em breve!</p>
+        <p class="mt-3 text-grafite/70">Enquanto isso, me chama no WhatsApp que eu te ajudo a encontrar o imóvel ideal.</p>
+        <a href="https://wa.me/5561984740284?text=Ol%C3%A1%2C%20F%C3%A1tima!%20Vim%20pelo%20site%20e%20gostaria%20de%20ajuda%20para%20encontrar%20um%20im%C3%B3vel."
+          target="_blank" rel="noopener"
+          class="mt-6 inline-block rounded-full bg-dourado px-6 py-3 font-semibold text-marinho hover:opacity-90">Falar no WhatsApp</a>
+      </div>`;
+    return;
+  }
+
   document.querySelector("#destaques").innerHTML = lista.slice(0, 3).map(criarCard).join("");
 }
 
