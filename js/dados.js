@@ -10,7 +10,7 @@ let imoveis = [];
 async function carregarImoveis() {
   const consulta = `*[_type == "imovel"] | order(_createdAt desc) {
     "id": _id,
-    tipo, finalidade, cidade, bairro, preco,
+    tipo, finalidade, "cidade": cidade->nome, bairro, preco,
     quartos, banheiros, vagas, area, descricao, destaque, codigo,
     "fotos": fotos[].asset->url,
     "foto": fotos[0].asset->url

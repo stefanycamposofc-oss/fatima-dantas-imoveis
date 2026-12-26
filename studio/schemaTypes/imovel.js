@@ -73,11 +73,11 @@ export default defineType({
     defineField({
       name: 'cidade',
       title: 'Cidade',
-      type: 'string',
+      type: 'reference',
+      to: [{type: 'cidade'}],
       group: 'informacoes',
-      options: {
-        list: ['Valparaíso de Goiás', 'Cidade Ocidental', 'Águas Lindas de Goiás', 'Santa Maria'],
-      },
+      description:
+        'Escolha na lista. Se a cidade não estiver lá, clique em "Criar" pra adicionar uma nova.',
       validation: (regra) => regra.required(),
     }),
     defineField({
@@ -137,7 +137,7 @@ export default defineType({
   ],
 
   preview: {
-    select: {tipo: 'tipo', bairro: 'bairro', cidade: 'cidade', media: 'fotos.0'},
+    select: {tipo: 'tipo', bairro: 'bairro', cidade: 'cidade.nome', media: 'fotos.0'},
     prepare({tipo, bairro, cidade, media}) {
       return {
         title: `${nomesTipo[tipo] || 'Imóvel'} em ${bairro || '...'}`,
